@@ -1,0 +1,17 @@
+{
+ "name": "Uplift",
+ "short_name": "Uplift",
+ "description": "Train at home",
+ "start_url": "index.html",
+ "display": "standalone",
+ "background_color": "#f1f3f7",
+ "theme_color": "#e23a16",
+ "icons": [
+  {
+   "src": "icon.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  }
+ ]
+}

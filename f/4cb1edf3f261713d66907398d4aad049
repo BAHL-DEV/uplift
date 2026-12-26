@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Uplift</title>
+<meta name="claude:search" content="Uplift is a home training app for dumbbells, a bench and bodyweight. It shows every exercise as an animated 3D muscular figure with the working muscles lit up, guides workouts set by set with timers, adapts targets, and tracks strength, muscles and body measurements. Clean light or dark app layout with Home, Train, Exercises, Progress and Settings. Also known as a workout tracker, gym log or calisthenics trainer.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#e23a16">
+<link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><link rel="manifest" href="app.webmanifest">
+<link rel="stylesheet" href="app.css">
+</head><body>
+<div id="app"><nav aria-label="Main"></nav><main tabindex="-1"><h1>Uplift</h1><p class="m">Getting your training ready.</p></main></div>
+<div id="toast" role="status" hidden></div>
+<script src="native.js"></script>
+<script src="version.js"></script>
+<script src="data.js"></script>
+<script src="three.min.js"></script>
+<script src="moves.js"></script>
+<script src="figure.js"></script>
+<script src="sugar.js"></script>
+<script src="app.js"></script>
+</body></html>
