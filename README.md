@@ -1,6 +1,6 @@
 # Uplift
 
-Home training app for dumbbells, a bench with bands and bodyweight. This repository is the update channel: installed apps fetch signed updates from here on their own. Current version: 7.
+Home training app for dumbbells, a bench with bands and bodyweight. This repository is the update channel: installed apps fetch signed updates from here on their own. Current version: 8.
 
 - `update.json`: signed list of files
 - `f/`: the files, named by their fingerprint
