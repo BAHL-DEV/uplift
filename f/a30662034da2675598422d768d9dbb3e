@@ -92,10 +92,10 @@ class Figure {
   }
   async init(base) {
     const B = await load(base); if (this.dead) return this; this.B = B; this.rig = new Rig(B.h); this.names = B.h.muscles;
-    const u = this.u = { act: { value: this.act }, hot: { value: new T.Color(THEME.hot) }, warm: { value: new T.Color(THEME.warm) }, det: { value: B.tex }, pick: { value: -1 } };
+    const u = this.u = { act: { value: this.act }, hot: { value: new T.Color(THEME.hot) }, warm: { value: new T.Color(THEME.warm) }, det: { value: B.tex }, pick: { value: -1 }, one: { value: 0 } };
     const mat = this.mat = new T.MeshStandardMaterial({ color: THEME.base, roughness: .56, metalness: .03, bumpMap: B.tex, bumpScale: .035 });
     mat.onBeforeCompile = s => { Object.assign(s.uniforms, u);
-      s.vertexShader = 'attribute vec4 m0,m1,m2,m3;uniform float act[16];varying float vA;varying float vM;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvec4 a0=vec4(act[0],act[1],act[2],act[3]),a1=vec4(act[4],act[5],act[6],act[7]),a2=vec4(act[8],act[9],act[10],act[11]),a3=vec4(act[12],act[13],act[14],act[15]);vA=dot(m0,a0)+dot(m1,a1)+dot(m2,a2)+dot(m3,a3);vM=dot(m0+m1+m2+m3,vec4(1.));');
+      s.vertexShader = 'attribute vec4 m0,m1,m2,m3;uniform float act[16];uniform float one;varying float vA;varying float vM;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvec4 a0=vec4(act[0],act[1],act[2],act[3]),a1=vec4(act[4],act[5],act[6],act[7]),a2=vec4(act[8],act[9],act[10],act[11]),a3=vec4(act[12],act[13],act[14],act[15]);vA=dot(m0,a0)+dot(m1,a1)+dot(m2,a2)+dot(m3,a3);vA*=mix(1.,smoothstep(-.12,.12,position.x),one);vM=dot(m0+m1+m2+m3,vec4(1.));');
       s.fragmentShader = 'uniform vec3 hot,warm;uniform sampler2D det;varying float vA;varying float vM;\n' + s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\nfloat dd=texture2D(det,vUv).r;vec3 mc=mix(diffuseColor.rgb,warm,smoothstep(.06,.4,vA));mc=mix(mc,hot,smoothstep(.45,.95,vA));diffuseColor.rgb=mc*mix(1.,dd,mix(.55,.95,clamp(vA*1.5,0.,1.)));').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance+=hot*smoothstep(.45,1.,vA)*.16*dd;'); };
     const m = this.mesh = new T.SkinnedMesh(B.open, mat); m.frustumCulled = false; m.castShadow = m.receiveShadow = true; const root = this.rig.b.hips; m.add(root); m.updateMatrixWorld(true);
     m.bind(new T.Skeleton(this.rig.list)); this.sc.add(m); if (this.next) this.show(...this.next); this.kick(); return this;
@@ -118,7 +118,7 @@ class Figure {
   view(yaw, pitch = .14) { const d = Math.atan2(Math.sin(yaw - this.yaw), Math.cos(yaw - this.yaw)); this.to = [this.yaw + d, pitch]; this.kick(); }
   show(m, muscles, snap) {
     if (!this.rig) { this.next = [m, muscles, snap]; return; }
-    this.m = m; this.k = m.keys.map(full); this.t = 0; this.muscles(muscles); if (snap) this.act.set(this.goal); this.mesh.geometry = m.grip || m.fist ? this.B.grip : this.B.open; this.build(m);
+    this.m = m; this.k = m.keys.map(full); this.t = 0; this.muscles(muscles); this.u.one.value = m.side1 ? 1 : 0; if (snap) this.act.set(this.goal); this.mesh.geometry = m.grip || m.fist ? this.B.grip : this.B.open; this.build(m);
     const c = m.cam || {}; this.yaw = (c.yaw ?? 40) * D2R; this.pitch = (c.pitch ?? 9) * D2R; this.dist = 1; this.to = null; this.bounds(); this.dirty = true; this.apply(m.still ?? 0); this.kick();
   }
   /* points the camera must keep in view, sampled over the whole move */
@@ -167,6 +167,8 @@ class Figure {
     if (m.bands) this.bands = [['L', 1], ['R', -1]].map(([S, s]) => { const H = new T.Group(), rubber = this.mat_(0xe0262b, .45); this.add(new T.CylinderGeometry(.15, .15, 1.15, 14).rotateX(Math.PI / 2), dark, 0, 0, 0, H); this.props.add(H); const line = this.add(new T.BufferGeometry(), rubber), a1 = this.add(new T.CylinderGeometry(.06, .06, 1, 8), dark), a2 = this.add(new T.CylinderGeometry(.06, .06, 1, 8), dark); return { S, s, H, line, arms: [a1, a2] }; });
     if (m.box) { const { w = 6, h = 9, d = 3, z = 0, y = 0, x = 0 } = m.box; this.add(this.pad(w, .5, d), dark, x, y + h - .25, z); for (const a of [-1, 1]) for (const b of [-1, 1]) this.tube(V(x + a * (w / 2 - .4), 0, z + b * (d / 2 - .4)), V(x + a * (w / 2 - .4), h - .4, z + b * (d / 2 - .4)), .17, steel); }
     if (m.wall != null) { const w = this.add(new T.PlaneGeometry(14, 19), new T.MeshStandardMaterial({ color: 0xc9d0da, roughness: .9, side: T.DoubleSide, transparent: true, opacity: .55 }), 0, 9.5, m.wall); w.rotation.y = Math.PI; w.castShadow = false; }
+    if (m.door) { const wd = this.mat_(0xc9d0da, .85), { x, z } = m.door; for (const q of [-1, 1]) this.add(new T.BoxGeometry(.9, 17.6, .7), wd, q * (x + .1), 8.8, z); this.add(new T.BoxGeometry(2 * x + 1.1, .9, .7), wd, 0, 17.9, z); }
+    this.towel = m.towel ? [this.mat_(0x1f9d8b, .9)].flatMap(c => ['L', 'R'].map(S => { const o = this.add(new T.CylinderGeometry(.13, .13, 1, 10), c); o.S = S; return o; })).concat(this.add(new T.CylinderGeometry(.14, .14, 1.25, 10), this.mat_(0x1f9d8b, .9))) : null;
     if (m.floor) this.add(this.pad(6.4, .22, m.floor.l || 20), this.mat_(0x5b78c7, .85), 0, -.1, m.floor.z || 0);
     if (m.grip) for (const s of m.one ? [m.one] : ['L', 'R']) { const G = new T.Group(), h = new T.CylinderGeometry(.15, .15, 3.5, 14).rotateX(Math.PI / 2); this.add(h, steel, 0, 0, 0, G); for (const q of [-1, 1]) { [[.98, .42, .82], [.86, .36, 1.22]].forEach(([r, w, z]) => { this.add(new T.CylinderGeometry(r, r, w, 36).rotateX(Math.PI / 2), dark, 0, 0, q * z, G); this.add(new T.TorusGeometry(r * .8, .045, 8, 36), grey, 0, 0, q * (z + w / 2), G); }); this.add(new T.CylinderGeometry(.34, .34, .26, 6).rotateX(Math.PI / 2), acc, 0, 0, q * 1.55, G); } this.props.add(G); this.db.push([s, G]); }
   }
@@ -184,7 +186,10 @@ class Figure {
     const C = new T.CurvePath(); for (let i = 0; i < P.length - 1; i++) C.add(new T.LineCurve3(P[i], P[i + 1])); b.line.geometry.dispose(); let len = 0; for (let i = 0; i < P.length - 1; i++) len += P[i].distanceTo(P[i + 1]); b.len = len + 1.15; b.line.geometry = new T.TubeGeometry(C, P.length > 2 ? 48 : 8, T.MathUtils.clamp(.13 * Math.sqrt(5 / len), .07, .13), 8);
     b.arms.forEach((o, i) => { const e = g.clone().addScaledVector(ax, i ? .55 : -.55), d = e.clone().sub(neck); o.position.copy(neck).addScaledVector(d, .5); o.scale.y = d.length(); o.quaternion.setFromUnitVectors(V(0, 1, 0), d.normalize()); });
   }
-  place(p) { if (this.bands) for (const b of this.bands) this.strap(b); for (const [s, G] of this.db) { const h = this.rig.b['hand' + s], L = this.rig.lim[s], pn = L.pnRest.clone().applyQuaternion(h._w), f = V(0, 1, 0), R = this.B.h.hand[s], fd = V(...R.fd).applyQuaternion(h._w); if (this.m.goblet) { G.position.set(...this.m.keys[0].hold).lerp(V(...this.m.keys[this.m.keys.length - 1].hold), this.f); G.rotation.set(Math.PI / 2, 0, 0); continue; } G.position.copy(h._o).add(L.grip.clone().applyQuaternion(h._w)); G.quaternion.setFromUnitVectors(V(0, 0, 1), V().crossVectors(fd, pn).normalize()); } }
+  /* a towel from both hands around the ball of one foot */
+  sling() { const F = this.rig.b['foot' + this.m.towel], at = (x, y, z) => V(x, y, z).applyQuaternion(F._w).add(F._o), E = [at(.55, -.6, 1.25), at(-.55, -.6, 1.25)], set = (o, a, b) => { const d = b.clone().sub(a); o.position.copy(a).addScaledVector(d, .5); o.scale.y = d.length(); o.quaternion.setFromUnitVectors(V(0, 1, 0), d.normalize()); };
+    for (const o of this.towel.slice(0, 2)) { const h = this.rig.b['hand' + o.S], g = this.rig.lim[o.S].grip.clone().applyQuaternion(h._w).add(h._o); set(o, g, E[o.S == 'L' ? 0 : 1]); } const o = this.towel[2], d = E[0].clone().sub(E[1]); o.position.copy(E[0]).addScaledVector(d, -.5); o.quaternion.setFromUnitVectors(V(0, 1, 0), d.normalize()); }
+  place(p) { if (this.towel) this.sling(); if (this.bands) for (const b of this.bands) this.strap(b); for (const [s, G] of this.db) { const h = this.rig.b['hand' + s], L = this.rig.lim[s], pn = L.pnRest.clone().applyQuaternion(h._w), f = V(0, 1, 0), R = this.B.h.hand[s], fd = V(...R.fd).applyQuaternion(h._w); if (this.m.goblet) { G.position.set(...this.m.keys[0].hold).lerp(V(...this.m.keys[this.m.keys.length - 1].hold), this.f); G.rotation.set(Math.PI / 2, 0, 0); continue; } G.position.copy(h._o).add(L.grip.clone().applyQuaternion(h._w)); G.quaternion.setFromUnitVectors(V(0, 0, 1), V().crossVectors(fd, pn).normalize()); } }
 }
 window.Uplift3D = { Figure, load, THEME, full };
 })();

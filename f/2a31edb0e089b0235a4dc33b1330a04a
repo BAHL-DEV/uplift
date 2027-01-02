@@ -128,6 +128,49 @@ ex('angel', 'Reverse snow angel', 'b', 'r', 6, 15, 0, 0, '', 'Upper back', 'Lie 
  ['Lie face down with your arms overhead and lift them a little off the floor.', 'Keep your forehead just above the mat.', 'Sweep your arms in a wide arc down to your hips.', 'Sweep them back overhead. Your hands never touch the floor.'], [0, 0, 1, 0],
  'Resting your hands on the floor between reps.', 'Breathe steadily.', 'Sweep only halfway.', 'Move slower.', 'LW-SlgTfd-o');
 
+/* s: stretches, held with a guided timer. sets: rounds, sides: what the timer calls each side, flow: a slow movement instead of a hold */
+const st = (id, name, unit, lo, hi, tag, sets, sides, setup, steps, ph, mistake, easier, harder, more = {}) => { ex(id, name, 's', unit, lo, hi, 0, 0, '', tag, setup, steps, ph, mistake, more.breath || 'Slow, out through your mouth. Sink a little deeper each time you breathe out.', easier, harder, ''); Object.assign(X[id], { sets, sides }, more); };
+const LEG = ['Left leg', 'Right leg'];
+st('catcow', 'Cat and cow', 's', 60, 60, 'Back warm-up', 1, null, 'Hands and knees on a mat. Fold a towel under your knees if they are sore.',
+ ['Hands under your shoulders, knees under your hips.', 'Breathe in, let your stomach sink and look slightly up.', 'Breathe out, push the floor away and round your back like a cat.', 'Keep moving slowly between the two. Stay where it feels good.'], [.5, 0, 1, .5],
+ 'Forcing the end positions. This one is about moving, not stretching hard.', 'Make the movement smaller.', 'Slow down to one full breath each way.', { flow: 1, breath: 'In as your stomach sinks, out as you round.' });
+st('hipflexor', 'Kneeling hip stretch', 'ss', 45, 60, 'Front of hip, thigh', 2, LEG, 'Put a folded towel or pillow under the knee on the floor. Have a chair beside you for balance.',
+ ['Kneel on your left knee with your right foot flat in front of you.', 'Squeeze your left buttock and tuck your tailbone under.', 'Keep that squeeze and shift your hips forward until the front of your left hip feels tight.', 'Hold with your chest up, then change legs.'], [0, 0, 1, 1],
+ 'Arching your lower back to get further. Squeeze the buttock and move less.', 'Do it standing: one foot far back, tuck your tailbone and bend the front knee.', 'Reach your left arm up.');
+st('quadside', 'Side-lying thigh stretch', 'ss', 45, 60, 'Front of thigh, knees', 2, LEG, 'Lie on a mat with your head on your arm or a pillow. Keep a towel within reach.',
+ ['Lie on your right side with your right leg bent in front of you.', 'Bend your left knee and take hold of your left ankle.', 'Draw the heel gently towards your buttock, knees pointing the same way.', 'Push your hip slightly forward and hold, then change sides.'], [0, 0, 1, 1],
+ 'Pulling hard on the foot. If your knee pinches, open it up a little.', 'Loop a towel around your ankle and hold the towel.', 'Push your hip further forward instead of pulling harder.');
+st('hamstring', 'Hamstring stretch with towel', 'ss', 45, 60, 'Back of thigh', 2, LEG, 'Lie on a mat with a towel or belt. Keep the other knee bent to protect your lower back.',
+ ['Lie on your back with your right foot flat. Put the towel around the ball of your left foot.', 'Straighten your left leg towards the ceiling. A small bend in the knee is fine.', 'Pull the towel gently until the back of your thigh feels tight.', 'Hold, then change legs.'], [0, .6, 1, 1],
+ 'Pulling until the back of your knee hurts, or it tingles. Lower the leg a little.', 'Bend the knee more.', 'Straighten the knee fully before you pull.');
+st('calf', 'Calf stretch, straight knee', 'ss', 45, 60, 'Calf', 2, LEG, 'Stand an arm’s length from a wall.',
+ ['Hands on the wall at chest height. Step your left foot well back.', 'Both feet point straight at the wall. Left knee straight, left heel down.', 'Bend your right knee and move your hips forward until your left calf feels tight.', 'Hold, then change legs.'], [0, 0, 1, 1],
+ 'Letting the back heel lift or the foot turn out.', 'Step the back foot closer.', 'Step the back foot further away.');
+st('soleus', 'Calf stretch, bent knee', 'ss', 45, 60, 'Lower calf, ankle', 1, LEG, 'Same wall. Your back foot stays closer this time.',
+ ['Hands on the wall, left foot half a step behind the right.', 'Keep both heels down.', 'Bend both knees and sink straight down until you feel it low in your left calf.', 'Hold, then change legs.'], [0, 0, 1, 1],
+ 'Lifting the heel. Sink less and keep it heavy.', 'Bend the knee less.', 'Put more weight on the back leg.');
+st('figure4', 'Lying figure four', 'ss', 45, 60, 'Buttocks, hips', 2, ['Left hip', 'Right hip'], 'Lie on a mat with a pillow under your head.',
+ ['Lie on your back with both knees bent.', 'Rest your left ankle just above your right knee and let your left knee open.', 'Hold behind your right thigh and draw it towards your chest.', 'Feel it deep in your left buttock. Hold, then change sides.'], [0, 0, 1, 1],
+ 'Pushing down on the bent knee. The stretch belongs in your buttock, never in the knee.', 'Keep the right foot on the floor.', 'Draw the thigh closer.');
+st('butterfly', 'Seated butterfly', 's', 45, 60, 'Inner thighs', 2, null, 'Sit on a mat. A folded towel under your buttocks makes it easier to sit tall.',
+ ['Sit tall, put the soles of your feet together and let your knees fall open.', 'Hold your feet or ankles.', 'Lean forward from your hips with a long back.', 'Hold, and let your knees sink by themselves.'], [0, 0, 1, 1],
+ 'Bouncing the knees or pushing them down.', 'Move your feet further away from you.', 'Bring your feet closer.');
+st('child', 'Child’s pose', 's', 45, 60, 'Lower back', 2, null, 'Kneel on a mat. Put a pillow between your thighs and calves if deep knee bending is uncomfortable.',
+ ['Start on your hands and knees, knees a little apart.', 'Sit your hips back towards your heels.', 'Walk your hands forward and let your forehead come down.', 'Hold, and breathe into your lower back.'], [0, .5, 1, 1],
+ 'Forcing your hips onto your heels. Stop where your knees are happy.', 'Lie on your back and hug both knees instead.', 'Walk both hands to one side, then the other.');
+st('kneechest', 'Knee to chest', 'ss', 45, 60, 'Lower back, buttocks', 2, LEG, 'Lie on a mat with a pillow under your head.',
+ ['Lie on your back with both knees bent.', 'Lift your left knee and hold it just below the kneecap.', 'Draw it slowly towards your chest. Keep your right foot down.', 'Hold, then change legs.'], [0, .5, 1, 1],
+ 'Lifting your head and tensing your neck.', 'Hold behind the thigh instead of the shin.', 'Straighten the other leg along the floor.');
+st('twist', 'Lying twist', 'ss', 45, 60, 'Lower back, sides', 2, ['Knees to the right', 'Knees to the left'], 'Lie on a mat with your arms out to the sides. Keep a pillow beside you.',
+ ['Lie on your back, knees bent, arms out like a T.', 'Let both knees fall slowly to the right.', 'Keep both shoulders heavy on the floor and turn your head to the left.', 'Hold, bring the knees up one at a time, then change sides.'], [0, 1, 1, 1],
+ 'Dropping the knees fast, or pressing them down with your hand.', 'Rest your knees on the pillow.', 'Pull your knees higher towards your chest first.');
+st('sphinx', 'Sphinx', 's', 30, 60, 'Lower back, stomach', 2, null, 'Lie face down on a mat.',
+ ['Lie on your stomach with your legs long.', 'Put your elbows under your shoulders, forearms flat.', 'Lift your chest and let your hips stay heavy.', 'Hold with your shoulders down and your buttocks relaxed.'], [0, .5, 1, 1],
+ 'Carrying on if your lower back pinches or a leg starts to ache. Lie flat instead.', 'Put your elbows further forward.', 'Take slower, deeper breaths.');
+st('doorchest', 'Doorway chest stretch', 's', 45, 60, 'Chest, shoulders', 1, null, 'Stand in an open doorway.',
+ ['Rest your forearms on the frame, elbows at shoulder height.', 'Put one foot in front of the other.', 'Shift your weight forward until your chest feels tight.', 'Hold with your ribs down.'], [0, 0, 1, 1],
+ 'Arching your lower back instead of moving your whole body.', 'Lower your elbows a little.', 'Step further through the door.');
+
 const LADDERS = {
   push: { name: 'Push-up', goal: 'From the wall to feet-up push-ups', steps: ['wallpush', 'inclinepush', 'kneepush', 'pushup', 'diamond', 'declinepush'], start: 1 },
   legs: { name: 'Squat', goal: 'From a chair to one-leg strength', steps: ['chairsquat', 'bwsquat', 'split', 'bulgarian'], start: 0 },
@@ -140,7 +183,9 @@ const PLANS = {
   b: { name: 'Strength B', focus: 'Chest, back and arms', kind: 'Dumbbells and bodyweight', list: ['incline', 'csrow', 'curl', 'tri', 'L:legs'], more: ['shoulder', 'bandcrunch', 'hammer'] },
   c: { name: 'Easy day', focus: 'Core and recovery', kind: 'Floor only', list: ['L:core', 'L:hips', 'rcrunch', 'birddog'], more: ['side', 'superman'] },
   d: { name: 'Calisthenics', focus: 'Full body, no equipment', kind: 'Bodyweight', list: ['L:push', 'L:legs', 'angel', 'L:hips', 'climber'], more: ['pike', 'hollow'] },
-  e: { name: 'Band day', focus: 'Back, arms and abs', kind: 'Bench bands', list: ['bandrow', 'bandpull', 'bandcurl', 'bandtri', 'bandcrunch'], more: ['situp'] }
+  e: { name: 'Band day', focus: 'Back, arms and abs', kind: 'Bench bands', list: ['bandrow', 'bandpull', 'bandcurl', 'bandtri', 'bandcrunch'], more: ['situp'] },
+  f: { name: 'Stretch: knees', focus: 'Thighs, calves and hips', kind: 'Mat, wall and a towel', stretch: 1, list: ['catcow', 'hipflexor', 'quadside', 'hamstring', 'calf', 'soleus', 'figure4', 'butterfly'], more: ['twist', 'child'] },
+  g: { name: 'Stretch: lower back', focus: 'Back, buttocks and hips', kind: 'Mat and a towel', stretch: 1, list: ['catcow', 'kneechest', 'figure4', 'hamstring', 'twist', 'hipflexor', 'child', 'sphinx'], more: ['quadside', 'doorchest'] }
 };
 const MUSCLES = { chest: 'Chest', fdelt: 'Front shoulders', sdelt: 'Side shoulders', rdelt: 'Rear shoulders', biceps: 'Biceps', triceps: 'Triceps', forearm: 'Forearms', upback: 'Upper back', lats: 'Lats', lowback: 'Lower back', abs: 'Abs', oblique: 'Side abs', glutes: 'Glutes', quads: 'Thighs', hams: 'Hamstrings', calves: 'Calves' };
 
