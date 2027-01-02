@@ -95,7 +95,7 @@ class Figure {
     const u = this.u = { act: { value: this.act }, hot: { value: new T.Color(THEME.hot) }, warm: { value: new T.Color(THEME.warm) }, det: { value: B.tex }, pick: { value: -1 }, one: { value: 0 } };
     const mat = this.mat = new T.MeshStandardMaterial({ color: THEME.base, roughness: .56, metalness: .03, bumpMap: B.tex, bumpScale: .035 });
     mat.onBeforeCompile = s => { Object.assign(s.uniforms, u);
-      s.vertexShader = 'attribute vec4 m0,m1,m2,m3;uniform float act[16];uniform float one;varying float vA;varying float vM;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvec4 a0=vec4(act[0],act[1],act[2],act[3]),a1=vec4(act[4],act[5],act[6],act[7]),a2=vec4(act[8],act[9],act[10],act[11]),a3=vec4(act[12],act[13],act[14],act[15]);vA=dot(m0,a0)+dot(m1,a1)+dot(m2,a2)+dot(m3,a3);vA*=mix(1.,smoothstep(-.12,.12,position.x),one);vM=dot(m0+m1+m2+m3,vec4(1.));');
+      s.vertexShader = 'attribute vec4 m0,m1,m2,m3;uniform float act[16];uniform float one;varying float vA;varying float vM;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvec4 a0=vec4(act[0],act[1],act[2],act[3]),a1=vec4(act[4],act[5],act[6],act[7]),a2=vec4(act[8],act[9],act[10],act[11]),a3=vec4(act[12],act[13],act[14],act[15]);vA=dot(m0,a0)+dot(m1,a1)+dot(m2,a2)+dot(m3,a3);vA*=mix(1.,smoothstep(-.12,.12,position.x*one),abs(one));vM=dot(m0+m1+m2+m3,vec4(1.));');
       s.fragmentShader = 'uniform vec3 hot,warm;uniform sampler2D det;varying float vA;varying float vM;\n' + s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\nfloat dd=texture2D(det,vUv).r;vec3 mc=mix(diffuseColor.rgb,warm,smoothstep(.06,.4,vA));mc=mix(mc,hot,smoothstep(.45,.95,vA));diffuseColor.rgb=mc*mix(1.,dd,mix(.55,.95,clamp(vA*1.5,0.,1.)));').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance+=hot*smoothstep(.45,1.,vA)*.16*dd;'); };
     const m = this.mesh = new T.SkinnedMesh(B.open, mat); m.frustumCulled = false; m.castShadow = m.receiveShadow = true; const root = this.rig.b.hips; m.add(root); m.updateMatrixWorld(true);
     m.bind(new T.Skeleton(this.rig.list)); this.sc.add(m); if (this.next) this.show(...this.next); this.kick(); return this;
@@ -118,7 +118,7 @@ class Figure {
   view(yaw, pitch = .14) { const d = Math.atan2(Math.sin(yaw - this.yaw), Math.cos(yaw - this.yaw)); this.to = [this.yaw + d, pitch]; this.kick(); }
   show(m, muscles, snap) {
     if (!this.rig) { this.next = [m, muscles, snap]; return; }
-    this.m = m; this.k = m.keys.map(full); this.t = 0; this.muscles(muscles); this.u.one.value = m.side1 ? 1 : 0; if (snap) this.act.set(this.goal); this.mesh.geometry = m.grip || m.fist ? this.B.grip : this.B.open; this.build(m);
+    this.m = m; this.k = m.keys.map(full); this.t = 0; this.muscles(muscles); this.u.one.value = m.side1 || 0; if (snap) this.act.set(this.goal); this.mesh.geometry = m.grip || m.fist ? this.B.grip : this.B.open; this.build(m);
     const c = m.cam || {}; this.yaw = (c.yaw ?? 40) * D2R; this.pitch = (c.pitch ?? 9) * D2R; this.dist = 1; this.to = null; this.bounds(); this.dirty = true; this.apply(m.still ?? 0); this.kick();
   }
   /* points the camera must keep in view, sampled over the whole move */
