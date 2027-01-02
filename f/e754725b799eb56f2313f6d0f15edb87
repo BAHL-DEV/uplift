@@ -1,0 +1,198 @@
+/* Uplift 3D figure: loads the body, solves poses, drives exercise animations. */
+(() => {
+const T = THREE, V = (x, y, z) => new T.Vector3(x, y, z), D2R = Math.PI / 180;
+const lerp = (a, b, t) => a + (b - a) * t, ease = t => t * t * (3 - 2 * t);
+let bodyPromise;
+
+function parse(buf) {
+  const hl = new DataView(buf).getUint32(0, true), h = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, hl)));
+  let o = 4 + hl; const take = (C, n) => { const a = new C(buf, o, n); o += Math.ceil(n * C.BYTES_PER_ELEMENT / 4) * 4; return a; };
+  const { nv, ni, ng, scale } = h, pos = take(Int16Array, nv * 4), nor = take(Int8Array, nv * 4), uv = take(Uint16Array, nv * 2), si = take(Uint8Array, nv * 4), sw = take(Uint8Array, nv * 4), mu = take(Uint8Array, nv * 16), idx = take(Uint16Array, ni), gm = take(Uint16Array, ng), gd = take(Int16Array, ng * 3);
+  const P = new Float32Array(nv * 3); for (let i = 0; i < nv; i++) for (let k = 0; k < 3; k++) P[i * 3 + k] = pos[i * 4 + k] * scale;
+  const Pg = P.slice(); for (let i = 0; i < ng; i++) for (let k = 0; k < 3; k++) Pg[gm[i] * 3 + k] += gd[i * 3 + k] * scale;
+  const geo = p => { const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(p, 3)); g.setAttribute('normal', new T.BufferAttribute(nor, 4, true)); g.setAttribute('uv', new T.BufferAttribute(uv, 2, true)); g.setAttribute('skinIndex', new T.BufferAttribute(si, 4)); g.setAttribute('skinWeight', new T.BufferAttribute(sw, 4, true));
+    const ib = new T.InterleavedBuffer(mu, 16); for (let k = 0; k < 4; k++) g.setAttribute('m' + k, new T.InterleavedBufferAttribute(ib, 4, k * 4, true));
+    g.setIndex(new T.BufferAttribute(idx, 1)); g.boundingSphere = new T.Sphere(V(0, 0, 0), 30); return g; };
+  return { h, open: geo(P), grip: geo(Pg) };
+}
+function load(base = '') {
+  const U = window.UPLIFT_URL || (n => base + n);
+  return bodyPromise ||= Promise.all([
+    fetch(U('body.bin')).then(r => { if (!r.ok) throw Error('body ' + r.status); return r.arrayBuffer(); }).then(parse),
+    new Promise((ok, no) => new T.TextureLoader().load(U('detail.jpg'), ok, undefined, no))
+  ]).then(([b, tex]) => { tex.anisotropy = 4; tex.colorSpace = T.NoColorSpace; return { ...b, tex }; });
+}
+
+/* ---------- skeleton with inverse kinematics ---------- */
+const basis = (dir, ref) => { const y = dir.clone().normalize(), x = ref.clone().addScaledVector(y, -ref.dot(y)).normalize(); return new T.Matrix4().makeBasis(x, y, V().crossVectors(x, y)); };
+class Rig {
+  constructor(h) {
+    this.h = h; this.b = {}; this.rest = {}; this.list = h.bones.map(([n, p, x, y, z]) => { const b = new T.Bone(); b.name = n; this.rest[n] = V(x, y, z); this.b[n] = b; b._p = p < 0 ? null : h.bones[p][0]; b._w = new T.Quaternion(); b._o = V(); return b; });
+    for (const b of this.list) { b.position.copy(this.rest[b.name]); if (b._p) { b.position.sub(this.rest[b._p]); this.b[b._p].add(b); } }
+    const R = this.rest; this.lim = {};
+    for (const s of 'LR') {
+      const u = R['fore' + s].clone().sub(R['arm' + s]), f = R['hand' + s].clone().sub(R['fore' + s]), th = R['shin' + s].clone().sub(R['thigh' + s]), sh = R['foot' + s].clone().sub(R['shin' + s]), hd = h.hand[s], fd = V(...hd.fd), pn = V(...hd.pn), nE = V().crossVectors(u, f).normalize(), X = V(1, 0, 0);
+      this.lim[s] = { lu: u.length(), lf: f.length(), lt: th.length(), ls: sh.length(), bu: basis(u, nE), bf: basis(f, nE), bt: basis(th, X), bs: basis(sh, X), bh: basis(fd, pn), pnRest: pn, grip: V(...hd.kn).sub(V(...hd.wr)).multiplyScalar(.98).addScaledVector(pn, .33), bfoot: basis(V(0, 0, 1), V(0, 1, 0)) };
+    }
+  }
+  /* world rotation w for bone n; its origin follows the parent */
+  set(n, q) { const b = this.b[n], p = b._p && this.b[b._p]; b._w.copy(q); if (p) { b.quaternion.copy(p._w).invert().multiply(q); b._o.copy(b.position).applyQuaternion(p._w).add(p._o); } else b.quaternion.copy(q); return b; }
+  follow(n, local) { const p = this.b[this.b[n]._p]; return this.set(n, local ? p._w.clone().multiply(local) : p._w.clone()); }
+  from(rest, dir, ref) { return new T.Quaternion().setFromRotationMatrix(basis(dir, ref).multiply(rest.clone().transpose())); }
+  two(a, t, l1, l2, pole) { const d = t.clone().sub(a); let L = d.length(); const m = (l1 + l2) * .9995; if (L > m) { t = a.clone().addScaledVector(d, m / L); L = m; } L = Math.max(L, Math.abs(l1 - l2) + .02); d.normalize(); const c = (l1 * l1 + L * L - l2 * l2) / (2 * l1 * L), k = pole.clone().addScaledVector(d, -pole.dot(d)); if (k.lengthSq() < 1e-6) k.set(0, 0, 1); k.normalize(); const j = a.clone().addScaledVector(d, l1 * c).addScaledVector(k, l1 * Math.sqrt(Math.max(0, 1 - c * c))); return { j, t, k, d }; }
+  pose(p) {
+    const e = (x = 0, y = 0, z = 0) => new T.Quaternion().setFromEuler(new T.Euler(x * D2R, y * D2R, z * D2R, 'YXZ')), R = p.rot;
+    const hips = this.b.hips; hips.position.set(...p.hip); hips._o.copy(hips.position); this.set('hips', e(...R));
+    const s = p.spine, tw = p.twist || 0, sd = p.bend || 0;
+    this.follow('spine1', e(s * .35, tw * .3, sd * .35)); this.follow('spine2', e(s * .35, tw * .35, sd * .35)); this.follow('chest', e(s * .3, tw * .35, sd * .3)); this.follow('neck', e(p.neck * .5, p.turn * .5 || 0)); this.follow('head', e(p.neck * .5, p.turn * .5 || 0));
+    const cq = this.b.chest._w;
+    for (const S of 'LR') {
+      const L = this.lim[S], m = S == 'L' ? 1 : -1, H = p['hand' + S], up = V(0, 1, 0).applyQuaternion(cq);
+      const hq = this.from(L.bh, V(...H.f), V(...H.p)), fk = H.u && H.w && [V(...H.u).normalize(), V(...H.w).normalize()], wrist = fk ? V() : V(...H.at).sub(L.grip.clone().applyQuaternion(hq));
+      this.follow('clav' + S); this.follow('arm' + S); let sh = this.b['arm' + S]._o.clone(); if (fk) wrist.copy(sh).addScaledVector(fk[0], L.lu).addScaledVector(fk[1], L.lf);
+      const el = Math.asin(T.MathUtils.clamp(wrist.clone().sub(sh).normalize().dot(up), -1, 1)) / D2R, raise = Math.max(0, el + 25) * .24 + (p.shrug || 0), pro = p.scap || 0;
+      this.follow('clav' + S, e(0, -m * pro, m * raise)); this.follow('arm' + S); sh = this.b['arm' + S]._o.clone(); if (fk) wrist.copy(sh).addScaledVector(fk[0], L.lu).addScaledVector(fk[1], L.lf);
+      const k = this.two(sh, wrist, L.lu, L.lf, V(...H.pole)), ud = k.j.clone().sub(sh), fd = k.t.clone().sub(k.j), n = V().crossVectors(k.d, k.k).negate();
+      if (fk) { ud.copy(fk[0]).multiplyScalar(L.lu); fd.copy(fk[1]).multiplyScalar(L.lf); n.normalize().multiplyScalar(.04).add(V().crossVectors(fk[0], fk[1])).normalize(); }
+      this.set('arm' + S, this.from(L.bu, ud, n)); const fq = this.from(L.bf, fd, n); this.set('fore' + S, fq);
+      /* share wrist rotation along the forearm */
+      const ax = fd.clone().normalize(), rel = hq.clone().multiply(fq.clone().invert()), pr = V(rel.x, rel.y, rel.z).dot(ax), tq = new T.Quaternion(ax.x * pr, ax.y * pr, ax.z * pr, rel.w).normalize(); if (tq.w < 0) tq.set(-tq.x, -tq.y, -tq.z, -tq.w);
+      this.set('twist' + S, new T.Quaternion().slerp(tq, .55).multiply(fq)); this.set('hand' + S, hq);
+      const F = p['foot' + S]; this.follow('thigh' + S); const hp = this.b['thigh' + S]._o.clone(), g = this.two(hp, V(...F.at), L.lt, L.ls, V(...F.pole)), kn = V().crossVectors(g.d, g.k);
+      if (kn.lengthSq() < 1e-5) kn.set(1, 0, 0);
+      this.set('thigh' + S, this.from(L.bt, g.j.clone().sub(hp), kn.clone().negate().multiplyScalar(-1).negate())); this.set('shin' + S, this.from(L.bs, g.t.clone().sub(g.j), kn.clone().negate()));
+      this.set('foot' + S, this.from(L.bfoot, V(...F.f), V(...F.u))); this.follow('toe' + S, e(-(F.toe || 0)));
+    }
+  }
+}
+
+/* ---------- poses ---------- */
+const mir = a => [-a[0], a[1], a[2]];
+const DEF = { hip: [0, 9.2, 0], rot: [0, 0, 0], spine: 0, neck: 0, twist: 0, bend: 0, turn: 0, scap: 0, shrug: 0 };
+const HD = { at: [2.3, 7.4, .3], p: [-1, 0, 0], f: [0, -1, 0], pole: [.4, 0, -1] }, FT = { at: [1.35, .72, -.1], f: [.12, 0, 1], u: [0, 1, 0], pole: [.15, 0, 1], toe: 0 };
+function full(p) {
+  const q = { ...DEF, ...p }; const h = { ...HD, ...p.hand }, f = { ...FT, ...p.foot };
+  const side = (o, one, keys, L) => { const r = { ...o }; if (!L) for (const k of keys) if (o[k]) r[k] = mir(o[k]); return { ...r, ...(one || {}) }; };
+  if (p.hand?.w && !p.hand.f) h.f = p.hand.w; const HK = ['at', 'p', 'f', 'pole', 'u', 'w'], own = o => o?.w && !o.f ? { ...o, f: o.w } : o; q.handL = side(h, own(p.handL), HK, 1); q.handR = side(h, own(p.handR), HK, 0);
+  q.footL = side(f, p.footL, ['at', 'f', 'u', 'pole'], 1); q.footR = side(f, p.footR, ['at', 'f', 'u', 'pole'], 0); return q;
+}
+const mixv = (a, b, t) => Array.isArray(a) ? a.map((x, i) => lerp(x, b[i], t)) : typeof a == 'number' ? lerp(a, b, t) : a && typeof a == 'object' ? Object.fromEntries(Object.keys(a).map(k => [k, k in b ? mixv(a[k], b[k], t) : a[k]])) : t < .5 ? a : b;
+
+/* ---------- view ---------- */
+const THEME = { base: 0xc3cad6, hot: 0xff3d1f, warm: 0xff9a78 };
+const ZONES = 'vec2 zones(vec3 p,vec3 n){p.y+=9.2;float s=p.x<0.?-1.:1.,x=abs(p.x);float a=smoothstep(6.7,7.3,p.y)*(1.-smoothstep(9.4,9.9,p.y))*(1.-smoothstep(-.1,.35,n.x*s));float h=smoothstep(8.6,9.2,p.y)*(1.-smoothstep(11.2,11.6,p.y))*smoothstep(.6,1.,x)*(1.-smoothstep(1.75,2.1,x))*smoothstep(.15,.5,n.z);return vec2(a,h);}\n';
+class Figure {
+  constructor(box, opt = {}) {
+    this.box = box; this.opt = opt; this.act = new Float32Array(16); this.goal = new Float32Array(16); this.ext = new T.Vector2(); this.extGoal = new T.Vector2(); this.t = 0; this.speed = 1; this.playing = true; this.yaw = .7; this.pitch = .16; this.dist = 1; this.dirty = true;
+    const r = this.r = new T.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: !!opt.keep, powerPreference: 'low-power' }); r.setPixelRatio(Math.min(devicePixelRatio || 1, opt.dpr || 2)); r.outputEncoding = T.sRGBEncoding; r.shadowMap.enabled = true; r.shadowMap.type = T.PCFSoftShadowMap; r.setClearColor(0, 0); r.domElement.style.cssText = 'display:block;width:100%;height:100%;touch-action:pan-y;outline:none'; r.domElement.tabIndex = -1; box.appendChild(r.domElement);
+    const sc = this.sc = new T.Scene(); this.cam = new T.PerspectiveCamera(26, 1, 1, 300);
+    sc.add(new T.HemisphereLight(0xf4f7ff, 0x59617a, .5)); const k = this.key = new T.DirectionalLight(0xfff6ec, .72); k.position.set(9, 26, 16); k.castShadow = true; k.shadow.mapSize.set(1024, 1024); Object.assign(k.shadow.camera, { left: -13, right: 13, top: 13, bottom: -13, near: 1, far: 70 }); k.shadow.bias = -.0006; k.shadow.normalBias = .04; k.shadow.radius = 5; sc.add(k, k.target); const rim = this.rim = new T.DirectionalLight(0xbfd2ff, .42); sc.add(rim, rim.target);
+    const g = this.ground = new T.Mesh(new T.PlaneGeometry(80, 80), new T.ShadowMaterial({ opacity: opt.shadow ?? .2 })); g.rotation.x = -Math.PI / 2; g.receiveShadow = true; sc.add(g);
+    this.props = new T.Group(); sc.add(this.props);
+    this.ro = new ResizeObserver(() => this.size()); this.ro.observe(box); this.drag(); this.size();
+    this.io = new IntersectionObserver(e => { this.vis = e[e.length - 1].isIntersecting; this.kick(); }); this.io.observe(box); this.vis = true;
+  }
+  async init(base) {
+    const B = await load(base); if (this.dead) return this; this.B = B; this.rig = new Rig(B.h); this.names = B.h.muscles;
+    const u = this.u = { act: { value: this.act }, hot: { value: new T.Color(THEME.hot) }, warm: { value: new T.Color(THEME.warm) }, det: { value: B.tex }, pick: { value: -1 }, one: { value: 0 }, ext: { value: this.ext } };
+    const mat = this.mat = new T.MeshStandardMaterial({ color: THEME.base, roughness: .56, metalness: .03, bumpMap: B.tex, bumpScale: .035 });
+    mat.onBeforeCompile = s => { Object.assign(s.uniforms, u);
+      s.vertexShader = ZONES + 'attribute vec4 m0,m1,m2,m3;uniform float act[16];uniform float one;uniform vec2 ext;varying float vA;varying float vM;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvec4 a0=vec4(act[0],act[1],act[2],act[3]),a1=vec4(act[4],act[5],act[6],act[7]),a2=vec4(act[8],act[9],act[10],act[11]),a3=vec4(act[12],act[13],act[14],act[15]);vA=dot(m0,a0)+dot(m1,a1)+dot(m2,a2)+dot(m3,a3);vec2 zn=zones(position,normal);zn.x*=1.-.85*clamp(dot(m0+m1+m2+m3,vec4(1.)),0.,1.);vA=max(vA,dot(zn,ext));vA*=mix(1.,smoothstep(-.12,.12,position.x*one),abs(one));vM=dot(m0+m1+m2+m3,vec4(1.));');
+      s.fragmentShader = 'uniform vec3 hot,warm;uniform sampler2D det;varying float vA;varying float vM;\n' + s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\nfloat dd=texture2D(det,vUv).r;vec3 mc=mix(diffuseColor.rgb,warm,smoothstep(.06,.4,vA));mc=mix(mc,hot,smoothstep(.45,.95,vA));diffuseColor.rgb=mc*mix(1.,dd,mix(.55,.95,clamp(vA*1.5,0.,1.)));').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance+=hot*smoothstep(.45,1.,vA)*.16*dd;'); };
+    const m = this.mesh = new T.SkinnedMesh(B.open, mat); m.frustumCulled = false; m.castShadow = m.receiveShadow = true; const root = this.rig.b.hips; m.add(root); m.updateMatrixWorld(true);
+    m.bind(new T.Skeleton(this.rig.list)); this.sc.add(m); if (this.next) this.show(...this.next); this.kick(); return this;
+  }
+  mount(box) { if (this.box !== box) { this.ro.unobserve(this.box); this.io.unobserve(this.box); this.box = box; box.appendChild(this.r.domElement); this.ro.observe(box); this.io.observe(box); this.vis = true; } this.size(); return this; }
+  size() { const w = this.box.clientWidth, h = this.box.clientHeight; if (!w || !h) return; if (w === this._w && h === this._h) { this.dirty = true; return this.kick(); } this._w = w; this._h = h; this.r.setSize(w, h, false); this.cam.aspect = w / h; this.cam.updateProjectionMatrix(); this.dirty = true; this.kick(); }
+  drag() {
+    const el = this.r.domElement, pt = new Map(); let pd = 0; if (this.opt.still) return;
+    el.addEventListener('pointerdown', e => { pt.set(e.pointerId, [e.clientX, e.clientY]); this.moved = 0; try { el.setPointerCapture(e.pointerId); } catch {} });
+    el.addEventListener('pointermove', e => { const p = pt.get(e.pointerId); if (!p) return; const dx = e.clientX - p[0], dy = e.clientY - p[1]; pt.set(e.pointerId, [e.clientX, e.clientY]); this.moved += Math.abs(dx) + Math.abs(dy);
+      if (pt.size == 2) { const [a, b] = [...pt.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pd) this.dist = T.MathUtils.clamp(this.dist * pd / d, .45, 1.6); pd = d; } else { this.yaw -= dx * .009; this.pitch = T.MathUtils.clamp(this.pitch + dy * .006, -.12, 1.35); this.to = null; } this.dirty = true; this.kick(); });
+    const up = e => { if (pt.delete(e.pointerId) && this.moved < 6 && this.opt.pick) this.opt.pick(this.hit(e)); pd = 0; }; el.addEventListener('pointerup', up); el.addEventListener('pointercancel', e => { pt.delete(e.pointerId); pd = 0; });
+    el.addEventListener('wheel', e => { if (!e.ctrlKey && !this.opt.zoom) return; e.preventDefault(); this.dist = T.MathUtils.clamp(this.dist * (1 + e.deltaY * .001), .45, 1.6); this.dirty = true; this.kick(); }, { passive: false });
+  }
+  /* which muscle is under the pointer: intersect posed triangles on the CPU */
+  hit(e) {
+    const b = this.r.domElement.getBoundingClientRect(), rc = new T.Raycaster(); rc.setFromCamera(new T.Vector2((e.clientX - b.left) / b.width * 2 - 1, 1 - (e.clientY - b.top) / b.height * 2), this.cam); const h = rc.intersectObject(this.mesh)[0]; if (!h) return null; const g = this.mesh.geometry; let best = 0, id = null; for (let k = 0; k < 16; k++) { const w = g.attributes['m' + (k >> 2)].getComponent?.(h.face.a, k & 3) ?? [g.attributes['m' + (k >> 2)].getX(h.face.a), g.attributes['m' + (k >> 2)].getY(h.face.a), g.attributes['m' + (k >> 2)].getZ(h.face.a), g.attributes['m' + (k >> 2)].getW(h.face.a)][k & 3]; if (w > best) { best = w; id = this.names[k]; } } return best > .3 ? id : null;
+  }
+  muscles(m = {}) { this.names?.forEach((n, i) => this.goal[i] = m[n] || 0); this.extGoal.set(m.adduct || 0, m.hipflex || 0); this.musc = m; this.kick(); }
+  view(yaw, pitch = .14) { const d = Math.atan2(Math.sin(yaw - this.yaw), Math.cos(yaw - this.yaw)); this.to = [this.yaw + d, pitch]; this.kick(); }
+  show(m, muscles, snap) {
+    if (!this.rig) { this.next = [m, muscles, snap]; return; }
+    this.m = m; this.k = m.keys.map(full); this.t = 0; this.muscles(muscles); this.u.one.value = m.side1 || 0; if (snap) { this.act.set(this.goal); this.ext.copy(this.extGoal); } this.mesh.geometry = m.grip || m.fist ? this.B.grip : this.B.open; this.build(m);
+    const c = m.cam || {}; this.yaw = (c.yaw ?? 40) * D2R; this.pitch = (c.pitch ?? 9) * D2R; this.dist = 1; this.to = null; this.bounds(); this.dirty = true; this.apply(m.still ?? 0); this.kick();
+  }
+  /* points the camera must keep in view, sampled over the whole move */
+  bounds() {
+    const P = this.pts = [], v = V(); for (const f of [0, .35, .7, 1]) { this.apply(f); for (const b of this.rig.list) { const w = b._o, r = b.name == 'head' ? 1.7 : b.name.startsWith('hand') ? 2 : b.name.startsWith('toe') ? 1.5 : .9; P.push([w.x, w.y, w.z, r]); if (b.name == 'head') { v.set(0, 1.1, .3).applyQuaternion(b._w).add(w); P.push([v.x, v.y, v.z, 1]); } } for (const [, G] of this.db) P.push([G.position.x, G.position.y, G.position.z, 1.7]); }
+    const q = this.m.bench ? [[0, .3, 3.8], [0, .3, -7.2]].map(a => this.m.bench.turn ? [0, .3, -a[2] + (this.m.bench.z || 0)] : a) : []; q.forEach(a => P.push([...a, 1])); const b = this.m.box; if (b) P.push([0, b.h, b.z, b.w * .45]);
+    const bb = new T.Box3(); P.forEach(p => bb.expandByPoint(v.set(p[0], p[1], p[2]))); bb.getCenter(this.at = V());
+  }
+  frame() { const pb = 1 - Math.min(.3, (this.padB || 0) / (this._h || 400)), t = Math.tan(13 * D2R), a = this.cam.aspect, sy = Math.sin(this.yaw), cy = Math.cos(this.yaw), sp = Math.sin(this.pitch), cp = Math.cos(this.pitch); let d = 0, u0 = 1e9, u1 = -1e9, w0 = 1e9, w1 = -1e9; const Q = this.pts.map(([x, y, z, r]) => { x -= this.at.x; y -= this.at.y; z -= this.at.z; const u = x * cy - z * sy, k = x * sy + z * cy, w = y * cp - k * sp, n = y * sp + k * cp; return [u, w, n, r]; });
+    for (const [u, w, , r] of Q) { u0 = Math.min(u0, u - r); u1 = Math.max(u1, u + r); w0 = Math.min(w0, w - r); w1 = Math.max(w1, w + r); } const cu = (u0 + u1) / 2, cw = (w0 + w1) / 2; for (const [u, w, n, r] of Q) d = Math.max(d, (Math.abs(w - cw) + r) / (t * pb) + n, (Math.abs(u - cu) + r) / (t * a) + n); d *= 1.03; return [d, cu, cw - (1 - pb) * d * t]; }
+  phase(t) { const m = this.m, a = m.time || [.9, 1.5, .25, 1.6]; /* hold start, go, hold end, back */ const s = a[0] + a[1] + a[2] + a[3]; t %= s; if (t < a[0]) return 0; t -= a[0]; if (t < a[1]) return ease(t / a[1]); t -= a[1]; if (t < a[2]) return 1; return 1 - ease((t - a[2]) / a[3]); }
+  apply(f) { this.f = f; const n = this.k.length - 1; const x = Math.min(f * n, n - 1e-6), i = n ? Math.floor(x) : 0, p = n ? mixv(this.k[i], this.k[i + 1], x - i) : this.k[0]; this.p = p; this.rig.pose(p); this.mesh.updateMatrixWorld(true); this.place(p); }
+  goto(f) { this.playing = false; this.target = f; this.kick(); }
+  play(on = true) { this.playing = on; this.target = null; this.last = 0; if (on && this.f > .5) { const a = this.m.time || [.9, 1.5, .25, 1.6]; this.t = a[0] + a[1]; } else if (on) this.t = 0; this.kick(); }
+  kick() { if (!this.raf && !this.dead) this.raf = requestAnimationFrame(t => this.tick(t)); }
+  tick(now) {
+    this.raf = 0; if (this.dead || !this.vis || !this.m || document.hidden) { this.last = 0; return; }
+    const dt = this.last ? Math.min(.05, (now - this.last) / 1000) : .016; this.last = now; let more = false;
+    if (this.playing && !this.opt.frozen && !this.m.static) { this.t += dt * this.speed; this.apply(this.phase(this.t)); more = true; this.dirty = true; }
+    else if (this.target != null) { const d = this.target - this.f; this.apply(Math.abs(d) < .004 ? this.target : this.f + d * Math.min(1, dt * 6)); if (Math.abs(d) >= .004) more = true; else this.target = null; this.dirty = true; }
+    for (let i = 0; i < 16; i++) { const d = this.goal[i] - this.act[i]; if (Math.abs(d) > .004) { this.act[i] += d * Math.min(1, dt * 7); more = this.dirty = true; } else this.act[i] = this.goal[i]; }
+    for (const k of 'xy') { const d = this.extGoal[k] - this.ext[k]; if (Math.abs(d) > .004) { this.ext[k] += d * Math.min(1, dt * 7); more = this.dirty = true; } else this.ext[k] = this.extGoal[k]; }
+    if (this.to) { const a = this.to[0] - this.yaw, b = this.to[1] - this.pitch; this.yaw += a * Math.min(1, dt * 7); this.pitch += b * Math.min(1, dt * 7); if (Math.abs(a) + Math.abs(b) < .004) this.to = null; more = this.dirty = true; }
+    if (this.spin) { this.yaw += dt * this.spin; more = this.dirty = true; }
+    if (this.dirty) this.draw(); if (more) this.kick(); else this.last = 0;
+  }
+  draw() { this.dirty = false; const [d0, cu, cw] = this.frame(), d = d0 * this.dist, cp = Math.cos(this.pitch), sp = Math.sin(this.pitch), sy = Math.sin(this.yaw), cy = Math.cos(this.yaw), c = V(this.at.x + cu * cy - cw * sp * sy, this.at.y + cw * cp, this.at.z - cu * sy - cw * sp * cy); this.cam.position.set(sy * cp, sp, cy * cp).multiplyScalar(d).add(c); this.cam.lookAt(c); this.key.position.set(c.x + Math.sin(this.yaw + .55) * 17, 27, c.z + Math.cos(this.yaw + .55) * 17); this.key.target.position.copy(c); this.key.target.updateMatrixWorld(); this.rim.target.position.copy(c); this.rim.position.set(c.x - Math.sin(this.yaw + .6) * 16, 9, c.z - Math.cos(this.yaw + .6) * 16); this.r.render(this.sc, this.cam); }
+  dispose() { this.dead = true; cancelAnimationFrame(this.raf); this.ro.disconnect(); this.io.disconnect(); this.mat?.dispose(); this.props.traverse(o => { o.geometry?.dispose(); o.material?.dispose?.(); }); this.r.dispose(); this.r.forceContextLoss?.(); this.r.domElement.remove(); }
+
+  /* ---------- props ---------- */
+  mat_(c, r = .6, m = 0) { return new T.MeshStandardMaterial({ color: c, roughness: r, metalness: m }); }
+  add(g, mat, x = 0, y = 0, z = 0, par = this.props) { const o = new T.Mesh(g, mat); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; par.add(o); return o; }
+  pad(w, h, l) { const r = Math.min(h / 2 - .01, .22), s = new T.Shape(), a = w / 2, b = l / 2, q = .32; s.moveTo(-a + q, -b); s.lineTo(a - q, -b); s.quadraticCurveTo(a, -b, a, -b + q); s.lineTo(a, b - q); s.quadraticCurveTo(a, b, a - q, b); s.lineTo(-a + q, b); s.quadraticCurveTo(-a, b, -a, b - q); s.lineTo(-a, -b + q); s.quadraticCurveTo(-a, -b, -a + q, -b); const g = new T.ExtrudeGeometry(s, { depth: h - 2 * r, bevelSize: r * .6, bevelThickness: r, bevelSegments: 4, curveSegments: 6 }); g.translate(0, 0, -(h - 2 * r) / 2); g.rotateX(Math.PI / 2); return g; }
+  tube(a, b, r, mat, par) { const d = V().subVectors(b, a), o = this.add(new T.CylinderGeometry(r, r, d.length(), 12), mat, 0, 0, 0, par); o.position.copy(a).addScaledVector(d, .5); o.quaternion.setFromUnitVectors(V(0, 1, 0), d.normalize()); return o; }
+  build(m) {
+    this.props.traverse(o => { o.geometry?.dispose(); }); this.props.clear(); this.db = []; this.bands = null;
+    const dark = this.mat_(0x20262f, .5), steel = this.mat_(0x8b95a5, .32, .7), acc = this.mat_(0xb7e23c, .5), grey = this.mat_(0xaab3c0, .75);
+    if (m.bench) { const { back = 0, seat = 0, z = 0, len = 7.1, h = 4.3, turn = 0, roll = 1 } = m.bench, G = this.bg = new T.Group(); G.position.z = z; G.rotation.y = turn * D2R; this.props.add(G); /* the FitinOne bench: head end toward -z, rollers and bands toward +z */
+      const red = this.mat_(0xd8262a, .5), foam = this.mat_(0x2b3039, .85), blk = this.mat_(0x2a2f38, .4, .45), pipe = (l, P, zc) => { for (const s of [-1, 1]) this.add(new T.CylinderGeometry(.045, .045, l - .7, 8).rotateX(Math.PI / 2), red, s * 1.44, .23, zc, P); };
+      const B = new T.Group(); B.position.set(0, h - .22, 0); B.rotation.x = back * D2R; G.add(B); this.add(this.pad(2.9, .56, len), dark, 0, 0, -len / 2 - .08, B); pipe(len, B, -len / 2 - .08); for (const q of [-.5, 0, .5]) this.add(new T.BoxGeometry(.2, .04, len - 1.2), foam, q, .29, -len / 2 - .08, B);
+      const S = new T.Group(); S.position.set(0, h - .22, 0); S.rotation.x = -seat * D2R; G.add(S); this.add(this.pad(2.9, .56, 2.75), dark, 0, 0, 1.48, S); pipe(2.75, S, 1.48);
+      const top = h - .55 + Math.sin(seat * D2R) * 3; this.tube(V(0, h - .75, 2.6), V(0, h - .75, -2.2), .2, blk, G); this.tube(V(0, h - .75, -1.6), V(0, .3, -7.2), .19, blk, G); this.tube(V(0, top, 3.05), V(0, .3, 3.75), .24, blk, G);
+      for (const q of [3.75, -7.2]) { this.tube(V(-1.85, .24, q), V(1.85, .24, q), .2, blk, G); for (const s of [-1, 1]) this.add(new T.CylinderGeometry(.27, .27, .42, 14).rotateZ(Math.PI / 2), dark, s * 1.85, .27, q, G); }
+      this.rolls = [[top - .02, 3.32], [2.05, 3.62]]; if (roll) for (const [y, q] of this.rolls) { this.tube(V(-1.7, y, q), V(1.7, y, q), .1, steel, G); for (const s of [-1, 1]) this.add(new T.CylinderGeometry(.4, .4, 1.2, 24).rotateZ(Math.PI / 2), foam, s * 1.05, y, q, G); }
+      if (back > 5) { const L = len * .5, y = h - .5 + Math.sin(back * D2R) * L, zz = -Math.cos(back * D2R) * L; this.tube(V(0, y, zz), V(0, 2.1, -4.3), .15, blk, G); }
+      if (m.bands) for (const s of [-1, 1]) { this.add(new T.TorusGeometry(.13, .035, 8, 18).rotateY(Math.PI / 2), steel, s * .95, .52, 3.75, G); } }
+    if (m.bands) this.bands = [['L', 1], ['R', -1]].map(([S, s]) => { const H = new T.Group(), rubber = this.mat_(0xe0262b, .45); this.add(new T.CylinderGeometry(.15, .15, 1.15, 14).rotateX(Math.PI / 2), dark, 0, 0, 0, H); this.props.add(H); const line = this.add(new T.BufferGeometry(), rubber), a1 = this.add(new T.CylinderGeometry(.06, .06, 1, 8), dark), a2 = this.add(new T.CylinderGeometry(.06, .06, 1, 8), dark); return { S, s, H, line, arms: [a1, a2] }; });
+    if (m.box) { const { w = 6, h = 9, d = 3, z = 0, y = 0, x = 0 } = m.box; this.add(this.pad(w, .5, d), dark, x, y + h - .25, z); for (const a of [-1, 1]) for (const b of [-1, 1]) this.tube(V(x + a * (w / 2 - .4), 0, z + b * (d / 2 - .4)), V(x + a * (w / 2 - .4), h - .4, z + b * (d / 2 - .4)), .17, steel); }
+    if (m.wall != null) { const w = this.add(new T.PlaneGeometry(14, 19), new T.MeshStandardMaterial({ color: 0xc9d0da, roughness: .9, side: T.DoubleSide, transparent: true, opacity: .55 }), 0, 9.5, m.wall); w.rotation.y = Math.PI; w.castShadow = false; }
+    if (m.door) { const wd = this.mat_(0xc9d0da, .85), { x, z } = m.door; for (const q of [-1, 1]) this.add(new T.BoxGeometry(.9, 17.6, .7), wd, q * (x + .1), 8.8, z); this.add(new T.BoxGeometry(2 * x + 1.1, .9, .7), wd, 0, 17.9, z); }
+    this.towel = m.towel ? [this.mat_(0x1f9d8b, .9)].flatMap(c => ['L', 'R'].map(S => { const o = this.add(new T.CylinderGeometry(.13, .13, 1, 10), c); o.S = S; return o; })).concat(this.add(new T.CylinderGeometry(.14, .14, 1.25, 10), this.mat_(0x1f9d8b, .9))) : null;
+    if (m.floor) this.add(this.pad(6.4, .22, m.floor.l || 20), this.mat_(0x5b78c7, .85), 0, -.1, m.floor.z || 0);
+    if (m.grip) for (const s of m.one ? [m.one] : ['L', 'R']) { const G = new T.Group(), h = new T.CylinderGeometry(.15, .15, 3.5, 14).rotateX(Math.PI / 2); this.add(h, steel, 0, 0, 0, G); for (const q of [-1, 1]) { [[.98, .42, .82], [.86, .36, 1.22]].forEach(([r, w, z]) => { this.add(new T.CylinderGeometry(r, r, w, 36).rotateX(Math.PI / 2), dark, 0, 0, q * z, G); this.add(new T.TorusGeometry(r * .8, .045, 8, 36), grey, 0, 0, q * (z + w / 2), G); }); this.add(new T.CylinderGeometry(.34, .34, .26, 6).rotateX(Math.PI / 2), acc, 0, 0, q * 1.55, G); } this.props.add(G); this.db.push([s, G]); }
+  }
+  /* keep dumbbells in the hands */
+  /* elastic bands: ring on the floor bar, over the top roller when it is in the way, to the handle in the hand */
+  strap(b) {
+    b.s = Math.sign(this.rig.b['arm' + b.S]._o.x) || b.s; /* each band stays on its own side */
+    const h = this.rig.b['hand' + b.S], L = this.rig.lim[b.S], R = this.B.h.hand[b.S], pn = L.pnRest.clone().applyQuaternion(h._w), fd = V(...R.fd).applyQuaternion(h._w), ax = V().crossVectors(fd, pn).normalize(), g = L.grip.clone().applyQuaternion(h._w).add(h._o);
+    b.H.position.copy(g); b.H.quaternion.setFromUnitVectors(V(0, 0, 1), ax);
+    const ring = V(b.s * .95, .55, 3.75), P = [ring], [ry, rz] = this.rolls[0], rr = .46;
+    /* does the straight line pass through the top roller (side view)? if so, wrap around its front */
+    const wrap = q => { const dz = q.z - ring.z, dy = q.y - ring.y, len = Math.hypot(dz, dy), side = ((ry - ring.y) * dz - (rz - ring.z) * dy) / len; return Math.abs(b.s * .95) < 1.7 && (side > -rr && q.z < rz + rr || q.z < rz); };
+    const end = g.clone(); if (wrap(end) && (this.m.bands.over !== 0)) { const a0 = Math.atan2(ring.y - ry, ring.z - rz), d0 = Math.hypot(ring.y - ry, ring.z - rz), t0 = a0 + Math.acos(rr / d0), a1 = Math.atan2(end.y - ry, end.z - rz), d1 = Math.hypot(end.y - ry, end.z - rz), t1 = a1 - Math.acos(Math.min(1, rr / d1)); const x1 = b.s * T.MathUtils.clamp(Math.abs(end.x), .7, 1.4); if (t1 > t0) for (let i = 0; i <= 8; i++) { const t = t0 + (t1 - t0) * i / 8; P.push(V(lerp(ring.x, x1, .5 + i / 16), ry + Math.sin(t) * rr, rz + Math.cos(t) * rr)); } }
+    const last = P[P.length - 1], dir = end.clone().sub(last).normalize(), neck = end.clone().addScaledVector(dir, -1.15); P.push(neck);
+    const C = new T.CurvePath(); for (let i = 0; i < P.length - 1; i++) C.add(new T.LineCurve3(P[i], P[i + 1])); b.line.geometry.dispose(); let len = 0; for (let i = 0; i < P.length - 1; i++) len += P[i].distanceTo(P[i + 1]); b.len = len + 1.15; b.line.geometry = new T.TubeGeometry(C, P.length > 2 ? 48 : 8, T.MathUtils.clamp(.13 * Math.sqrt(5 / len), .07, .13), 8);
+    b.arms.forEach((o, i) => { const e = g.clone().addScaledVector(ax, i ? .55 : -.55), d = e.clone().sub(neck); o.position.copy(neck).addScaledVector(d, .5); o.scale.y = d.length(); o.quaternion.setFromUnitVectors(V(0, 1, 0), d.normalize()); });
+  }
+  /* a towel from both hands around the ball of one foot */
+  sling() { const F = this.rig.b['foot' + this.m.towel], at = (x, y, z) => V(x, y, z).applyQuaternion(F._w).add(F._o), E = [at(.55, -.6, 1.25), at(-.55, -.6, 1.25)], set = (o, a, b) => { const d = b.clone().sub(a); o.position.copy(a).addScaledVector(d, .5); o.scale.y = d.length(); o.quaternion.setFromUnitVectors(V(0, 1, 0), d.normalize()); };
+    for (const o of this.towel.slice(0, 2)) { const h = this.rig.b['hand' + o.S], g = this.rig.lim[o.S].grip.clone().applyQuaternion(h._w).add(h._o); set(o, g, E[o.S == 'L' ? 0 : 1]); } const o = this.towel[2], d = E[0].clone().sub(E[1]); o.position.copy(E[0]).addScaledVector(d, -.5); o.quaternion.setFromUnitVectors(V(0, 1, 0), d.normalize()); }
+  place(p) { if (this.towel) this.sling(); if (this.bands) for (const b of this.bands) this.strap(b); for (const [s, G] of this.db) { const h = this.rig.b['hand' + s], L = this.rig.lim[s], pn = L.pnRest.clone().applyQuaternion(h._w), f = V(0, 1, 0), R = this.B.h.hand[s], fd = V(...R.fd).applyQuaternion(h._w); if (this.m.goblet) { G.position.set(...this.m.keys[0].hold).lerp(V(...this.m.keys[this.m.keys.length - 1].hold), this.f); G.rotation.set(Math.PI / 2, 0, 0); continue; } G.position.copy(h._o).add(L.grip.clone().applyQuaternion(h._w)); G.quaternion.setFromUnitVectors(V(0, 0, 1), V().crossVectors(fd, pn).normalize()); } }
+}
+window.Uplift3D = { Figure, load, THEME, full };
+})();
