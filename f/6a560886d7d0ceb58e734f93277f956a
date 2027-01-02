@@ -11,16 +11,16 @@ ex('incline', 'Incline dumbbell press', 'd', 'r', 8, 12, 5, 7.5, 'each hand', 'U
  ['Sit with the dumbbells on your thighs, then lean back and bring them to your shoulders.', 'Feet flat, chest up. Press until your arms are straight above your upper chest.', 'Lower slowly until the dumbbells are beside your upper chest.', 'Press back up along the same path.'], [1, 0, 1, 0],
  'Setting the backrest too steep. That turns it into a shoulder exercise.', 'In on the way down, out as you press.', 'Use the flat bench press instead.', 'Lower for three full seconds.', '');
 ex('row', 'One-arm dumbbell row', 'd', 'rs', 8, 12, 5, 15, 'one dumbbell', 'Back', 'Bench flat, one dumbbell on the floor beside it.',
- ['Put your left hand and left knee on the bench. Keep your right foot on the floor.', 'Flatten your back like a tabletop and let the dumbbell hang under your shoulder.', 'Pull it towards your hip, keeping the elbow close to your side. Pause for a moment.', 'Lower slowly until your arm is straight. Finish all reps, then change sides.'], [0, 0, 1, 0],
+ ['Put your left hand and left knee on the bench. Keep your right foot on the floor.', 'Straighten the supporting arm and flatten your back, shoulders slightly higher than your hips. Let the dumbbell hang under your shoulder.', 'Pull it towards your hip, keeping the elbow close to your side. Pause for a moment.', 'Lower slowly until your arm is straight. Finish all reps, then change sides.'], [0, 0, 1, 0],
  'Twisting your body to heave the weight up. Only the arm should move.', 'Out as you pull, in as you lower.', 'Use a lighter dumbbell and pause at the top.', 'Hold the top for two seconds.', '');
 ex('csrow', 'Chest-supported row', 'd', 'r', 8, 12, 5, 7.5, 'each hand', 'Back', 'Backrest at 38 degrees. Dumbbells on the floor near the raised end.',
- ['Lie face down with your chest on the backrest. Rest your knees or toes on the floor.', 'Let both arms hang straight down, palms facing each other.', 'Pull your elbows up and back, and squeeze your shoulder blades together.', 'Lower slowly until your arms are straight.'], [0, 0, 1, 0],
+ ['Lie face down with your chest at the top of the backrest. Stretch your legs out behind you, one on each side of the seat, toes on the floor.', 'Let both arms hang straight down, palms facing your legs.', 'Pull your elbows up and out, wide from your body, until they pass your back. Squeeze your shoulder blades together.', 'Lower slowly until your arms are straight.'], [0, 0, 1, 0],
  'Lifting your chest off the pad to get the weight up.', 'Out as you pull, in as you lower.', 'Row one arm at a time.', 'Squeeze at the top for two seconds.', '');
 ex('squat', 'Goblet squat', 'd', 'r', 10, 15, 5, 15, 'one dumbbell', 'Legs', 'Stand one dumbbell on its end.',
- ['Hold the dumbbell upright against your chest, both hands under the top plates.', 'Stand a little wider than your hips, toes turned slightly out.', 'Sit down between your heels with your chest up, as low as feels comfortable.', 'Push the floor away and stand tall.'], [0, 0, 1, 0],
+ ['Hold the dumbbell upright against your chest, both hands under the top plates and elbows pointing down.', 'Stand a little wider than your hips, toes turned slightly out.', 'Sit down between your heels with your chest up, as low as feels comfortable.', 'Push the floor away and stand tall.'], [0, 0, 1, 0],
  'Heels lifting off the floor. If they do, stop a little higher.', 'In on the way down, out as you stand.', 'Sit down to a chair and stand up again.', 'Pause for two seconds at the bottom.', '');
 ex('rdl', 'Romanian deadlift', 'd', 'r', 10, 15, 5, 7.5, 'each hand', 'Hamstrings', 'Dumbbells in front of your thighs.',
- ['Stand tall with your knees slightly bent.', 'Push your hips straight back, as if closing a car door behind you.', 'Slide the dumbbells down close to your legs until the backs of your thighs feel tight.', 'Squeeze your glutes and stand up.'], [0, .5, 1, 0],
+ ['Stand tall with your knees slightly bent.', 'Push your hips straight back, as if closing a car door behind you.', 'Slide the dumbbells down close to your legs until the backs of your thighs feel tight, at most to the middle of your shins.', 'Squeeze your glutes and stand up.'], [0, .5, 1, 0],
  'Rounding your back. Stop as soon as you can no longer keep it flat.', 'In as you lower, out as you stand.', 'Only go down to your knees.', 'Lower for four seconds.', '');
 ex('shoulder', 'Seated shoulder press', 'd', 'r', 8, 12, 3, 7.5, 'each hand', 'Shoulders', 'Backrest at 67 degrees, its highest setting, and locked.',
  ['Sit with your back against the pad and bring the dumbbells to ear height, palms forward.', 'Tighten your stomach so your lower back stays on the pad.', 'Press up until your arms are straight above you.', 'Lower slowly to ear height.'], [0, 0, 1, 0],
@@ -43,11 +43,11 @@ ex('tri', 'Lying triceps extension', 'd', 'r', 10, 15, 3, 7.5, 'each hand', 'Tri
 
 /* e: elastic bands clipped to the rings on the front floor bar of the bench */
 ex('bandpull', 'Lying band pulldown', 'e', 'r', 10, 15, 0, 0, '', 'Lats, back', 'Bench flat. Clip both bands to the rings on the front floor bar and lead them over the outside of the top roller.',
- ['Lie on your back with your head at the band end, feet on the floor. Hold a handle in each hand.', 'Reach back over your head with almost straight arms until you feel a light stretch. The bands run on each side of your head.', 'Pull the handles up and forward in a big arc until your hands are above your stomach.', 'Go back slowly for about three seconds. Never let the bands snap you back.'], [0, 0, 1, 0],
- 'Bending your elbows and pulling with your arms. Think of pulling with your armpits.', 'Out as you pull, in as you go back.', 'Bend your elbows a little more and make the arc smaller.', 'Pause for two seconds with your hands above your stomach.', '');
+ ['Lie on your back with your head at the band end, feet on the floor. Hold a handle in each hand.', 'Reach back over your head with almost straight arms until you feel a light stretch. The bands run on each side of your head.', 'Pull the handles up and forward in a big arc until your hands are above your ribs.', 'Go back slowly for about three seconds. Never let the bands snap you back.'], [0, 0, 1, 0],
+ 'Bending your elbows and pulling with your arms. Think of pulling with your armpits.', 'Out as you pull, in as you go back.', 'Bend your elbows a little more and make the arc smaller.', 'Pause for two seconds with your hands above your ribs.', '');
 ex('bandrow', 'Seated band row', 'e', 'r', 10, 15, 0, 0, '', 'Back', 'Clip both bands to the front floor bar. Backrest at 25 degrees, out of the way.',
- ['Sit on the seat facing the bands, feet wide on the floor on each side of the rollers.', 'Lean forward from your hips with a flat back and hold the handles low between your knees.', 'Pull your elbows up and back until the handles reach your lower ribs. Squeeze your shoulder blades together.', 'Lower slowly until your arms are straight.'], [0, 0, 1, 0],
- 'Rocking your whole body up and down. Only your arms and shoulder blades move.', 'Out as you pull, in as you lower.', 'Row one arm at a time.', 'Hold the top for two seconds.', '');
+ ['Sit tall on the seat facing the bands, feet wide on the floor on each side of the rollers.', 'Hold the handles low between your knees with straight arms.', 'Pull your elbows straight back, close to your body, until the handles reach your waist. Squeeze your shoulder blades together.', 'Let the handles go back slowly until your arms are straight.'], [0, 0, 1, 0],
+ 'Leaning back to pull. Sit still, only your arms and shoulder blades move.', 'Out as you pull, in as you lower.', 'Row one arm at a time.', 'Hold the top for two seconds.', '');
 ex('bandcurl', 'Seated band curl', 'e', 'r', 10, 15, 0, 0, '', 'Biceps', 'Clip both bands to the front floor bar.',
  ['Sit tall on the seat, feet wide on each side of the rollers. Hold the handles with your palms up.', 'Keep your elbows by your ribs.', 'Curl the handles towards your shoulders. The bands pull harder the higher you get.', 'Lower for about three seconds.'], [0, 0, 1, 0],
  'Leaning back to finish the rep. Sit still and stop a little earlier.', 'Out as you curl, in as you lower.', 'Curl one arm at a time.', 'Pause for two seconds at the top.', '');
@@ -55,11 +55,11 @@ ex('bandtri', 'Band triceps extension', 'e', 'r', 10, 15, 0, 0, '', 'Triceps', '
  ['Lie on your back with your head at the band end. The bands run on each side of your head.', 'Point your elbows at the ceiling, hands beside your forehead.', 'Straighten your arms without moving your upper arms.', 'Bend your elbows slowly to come back.'], [0, 0, 1, 0],
  'Elbows falling out to the sides. Keep them shoulder-width apart.', 'Out as you straighten, in as you bend.', 'Do one arm at a time.', 'Take three seconds on the way back.', '');
 ex('bandcrunch', 'Band crunch', 'e', 'r', 10, 20, 0, 0, '', 'Abs', 'Bench flat. Clip both bands to the front floor bar and lead them over the outside of the top roller.',
- ['Lie on your back with your head at the band end. Hold the handles still beside your collarbones.', 'Press your lower back into the bench.', 'Curl your ribs towards your hips until your shoulder blades leave the bench.', 'Lower slowly, one bit of your back at a time.'], [0, 0, 1, 0],
- 'Pulling with your arms. Your hands stay at your collarbones the whole time.', 'Out as you curl, in as you lower.', 'Let go of the bands and cross your arms.', 'Hold the top for two seconds.', '');
+ ['Lie on your back with your head at the band end. Hold the handles still just above your forehead, elbows bent.', 'Press your lower back into the bench.', 'Curl your ribs towards your hips until your shoulder blades leave the bench.', 'Lower slowly, one bit of your back at a time.'], [0, 0, 1, 0],
+ 'Pulling with your arms. Your hands stay by your forehead the whole time.', 'Out as you curl, in as you lower.', 'Let go of the bands and cross your arms.', 'Hold the top for two seconds.', '');
 ex('situp', 'Hooked sit-up', 'b', 'r', 6, 15, 0, 0, '', 'Abs', 'Bench flat and locked. Use the foam rollers at the seat end.',
- ['Sit on the seat with your knees over the top roller and your feet hooked behind the lower one.', 'Cross your arms on your chest and lower yourself slowly onto your back.', 'Curl up from your head, then ribs, then lower back, until you sit up.', 'Lower for about three seconds.'], [1, 0, 1, 0],
- 'Yanking with your legs. Start every rep by curling your chest.', 'Out as you come up, in as you lower.', 'Only curl halfway up.', 'Set the backrest to the decline position.', '');
+ ['Sit on the seat with your knees over the top roller and your feet hooked behind the lower one.', 'Rest your fingertips at your temples and lower yourself slowly onto your back.', 'Curl up from your head, then ribs, then lower back, until you sit up.', 'Lower for about three seconds.'], [1, 0, 1, 0],
+ 'Pulling on your head or yanking with your legs. Start every rep by curling your chest.', 'Out as you come up, in as you lower.', 'Cross your arms on your chest, or only curl halfway up.', 'Set the backrest to the decline position.', '');
 
 ex('wallpush', 'Wall push-up', 'b', 'r', 10, 15, 0, 0, '', 'Chest', 'Stand a little more than an arm’s length from a wall.',
  ['Place your hands on the wall at shoulder height, a little wider than your shoulders.', 'Make one straight line from head to heels.', 'Bend your elbows and bring your chest to the wall.', 'Push back until your arms are straight.'], [0, 0, 1, 0],
@@ -80,25 +80,25 @@ ex('declinepush', 'Feet-up push-up', 'b', 'r', 6, 20, 0, 0, '', 'Upper chest, sh
  ['Place your hands on the floor and your feet on the raised surface.', 'Tighten your stomach so your back does not sag.', 'Lower your chest towards the floor.', 'Push up until your arms are straight.'], [0, 0, 1, 0],
  'Letting your lower back dip.', 'In on the way down, out as you push.', 'Use a lower surface.', 'Use a higher surface.', '');
 ex('pike', 'Pike push-up', 'b', 'r', 5, 12, 0, 0, '', 'Shoulders', 'A grippy floor or mat.',
- ['From a push-up position, walk your feet in and lift your hips high.', 'Your body makes an upside-down V. Look at your feet.', 'Bend your elbows and lower the top of your head towards the floor.', 'Push back up into the V.'], [0, 0, 1, 0],
+ ['From a push-up position, walk your feet in a little and lift your hips high. Keep your hands under your shoulders.', 'Your body makes an upside-down V. Look at your feet.', 'Bend your elbows and lower your head towards the floor, just in front of your hands.', 'Push back up into the V.'], [0, 0, 1, 0],
  'Letting your hips drop so it becomes a normal push-up.', 'In on the way down, out as you push.', 'Only go halfway down.', 'Put your feet on a low step.', '');
 ex('chairsquat', 'Chair squat', 'b', 'r', 8, 15, 0, 0, '', 'Legs', 'A stable chair behind you.',
- ['Stand in front of the chair, feet hip-width apart, arms forward.', 'Push your hips back and bend your knees.', 'Touch the chair lightly without dropping onto it.', 'Stand up by pushing through your whole foot.'], [0, .5, 1, 0],
+ ['Stand in front of the chair, feet hip-width apart, hands together in front of your chest.', 'Lean forward a little, push your hips back and bend your knees.', 'Touch the chair lightly without dropping onto it.', 'Stand up by pushing through your whole foot.'], [0, .5, 1, 0],
  'Falling the last bit. Lower with control all the way.', 'In on the way down, out as you stand.', 'Sit down fully between reps.', 'Pause just above the chair.', '');
 ex('bwsquat', 'Squat', 'b', 'r', 10, 20, 0, 0, '', 'Legs', 'No equipment.',
- ['Stand a little wider than your hips, toes slightly out.', 'Reach your arms forward for balance and sit down between your heels.', 'Go as low as you can with your heels down and your chest up.', 'Push the floor away and stand tall.'], [0, .5, 1, 0],
+ ['Stand a little wider than your hips, toes slightly out.', 'Lift your arms forward for balance as you sit down between your heels.', 'Go as low as you can with your heels down and your chest up.', 'Push the floor away, stand tall and let your arms come down.'], [0, .5, 1, 0],
  'Knees falling inwards. Push them out over your toes.', 'In on the way down, out as you stand.', 'Use the chair squat.', 'Lower for three seconds.', '');
 ex('split', 'Split squat', 'b', 'rs', 6, 12, 0, 0, '', 'Legs', 'Hold a wall or chair if you need balance.',
- ['Take a long step forward. Your back heel stays lifted.', 'Keep your body upright and your weight on the front foot.', 'Lower straight down until your back knee almost touches the floor.', 'Push up through the front foot. Finish all reps, then change sides.'], [0, 0, 1, 0],
+ ['Put your hands on your hips and take a long step forward. Your back heel stays lifted.', 'Keep your body upright and your weight on the front foot.', 'Lower straight down until your back knee almost touches the floor.', 'Push up through the front foot. Finish all reps, then change sides.'], [0, 0, 1, 0],
  'Leaning forward and pushing off the back foot.', 'In on the way down, out as you rise.', 'Hold on to something.', 'Hold a dumbbell in each hand.', '');
 ex('bulgarian', 'Bulgarian split squat', 'b', 'rs', 6, 12, 0, 0, '', 'Legs', 'Rest your back foot on a sofa or stable chair.',
- ['Stand a long step in front of the chair and place the top of one foot on it.', 'Keep most of your weight on the front foot.', 'Lower until your front thigh is almost level with the floor.', 'Push up through the front heel. Finish all reps, then change sides.'], [0, 0, 1, 0],
+ ['Stand a long step in front of the chair and place the top of one foot on it. Hold your hands together in front of your chest.', 'Keep most of your weight on the front foot.', 'Lower until your front thigh is almost level with the floor.', 'Push up through the front heel. Finish all reps, then change sides.'], [0, 0, 1, 0],
  'Standing too close, so the front heel lifts.', 'In on the way down, out as you rise.', 'Go back to the split squat.', 'Hold a dumbbell in each hand.', '');
 ex('bridge', 'Glute bridge', 'b', 'r', 10, 20, 0, 0, '', 'Glutes', 'Lie on a mat.',
  ['Lie on your back, knees bent, feet flat and hip-width apart.', 'Tighten your stomach.', 'Push through your heels and lift your hips until knees, hips and shoulders line up.', 'Squeeze for a second, then lower slowly.'], [0, 0, 1, 0],
  'Pushing up with your lower back instead of your glutes.', 'Out as you lift, in as you lower.', 'Lift only halfway.', 'Try the single-leg version.', '');
 ex('slbridge', 'Single-leg bridge', 'b', 'rs', 6, 15, 0, 0, '', 'Glutes', 'Lie on a mat.',
- ['Lie on your back with one foot flat and the other leg straight.', 'Keep both hips level.', 'Push through the heel and lift your hips.', 'Lower slowly. Finish all reps, then change sides.'], [0, 0, 1, 0],
+ ['Lie on your back with one foot flat. Lift the other knee above your hip, bent at a right angle.', 'Keep both hips level.', 'Push through the heel and lift your hips until knee, hip and shoulder line up.', 'Lower slowly. Finish all reps, then change sides.'], [0, 0, 1, 0],
  'One hip dropping lower than the other.', 'Out as you lift, in as you lower.', 'Go back to the two-leg bridge.', 'Hold the top for two seconds.', '');
 ex('bug', 'Dead bug', 'b', 'rs', 6, 10, 0, 0, '', 'Abs', 'Lie on a mat.',
  ['Lie on your back, arms pointing at the ceiling, knees above your hips.', 'Press your lower back into the floor and keep it there.', 'Slowly lower one arm behind you and the opposite leg towards the floor.', 'Come back up and swap sides.'], [.5, .5, 1, 0],
@@ -107,16 +107,16 @@ ex('plank', 'Plank', 'b', 's', 20, 60, 0, 0, '', 'Abs', 'Forearms on a mat.',
  ['Put your forearms on the floor, elbows right under your shoulders.', 'Step your feet back until your body is one straight line.', 'Tighten your stomach and squeeze your glutes.', 'Hold, and keep breathing.'], [0, 0, 1, 1],
  'Sagging hips. If your lower back feels it, drop to your knees.', 'Slow, steady breaths.', 'Keep your knees on the floor.', 'Squeeze everything harder for shorter holds.', '');
 ex('hollow', 'Hollow hold', 'b', 's', 10, 45, 0, 0, '', 'Abs', 'Lie on a mat.',
- ['Lie on your back with your legs straight and arms by your sides.', 'Press your lower back into the floor.', 'Lift your shoulders and legs a little off the floor.', 'Hold, and keep breathing.'], [0, 0, 1, 1],
- 'Your lower back arching. Raise your legs higher if it does.', 'Short, steady breaths.', 'Bend your knees.', 'Stretch your arms behind your head.', '');
+ ['Lie on your back with your knees bent and your arms stretched back beside your ears.', 'Press your lower back into the floor.', 'Lift your shoulders and arms off the floor and straighten your legs, about a third of the way up.', 'Hold, and keep breathing.'], [0, 0, 1, 1],
+ 'Your lower back arching. Raise your legs higher if it does.', 'Short, steady breaths.', 'Bend your knees, or keep your arms by your sides.', 'Lower your legs a little.', '');
 ex('climber', 'Mountain climber', 'b', 's', 20, 45, 0, 0, '', 'Abs, whole body', 'A grippy floor or mat.',
  ['Start in a push-up position, hands under your shoulders.', 'Bring one knee towards your chest.', 'Switch legs in a steady rhythm.', 'Keep your hips low and your shoulders over your hands.'], [0, 0, 1, 1],
  'Bouncing your hips up. Slow down if they rise.', 'Breathe out every second step.', 'Step slowly instead of jumping.', 'Speed up without losing the line.', '');
 ex('rcrunch', 'Reverse crunch', 'b', 'r', 8, 20, 0, 0, '', 'Lower abs', 'Lie on a mat.',
- ['Lie on your back, arms by your sides, knees bent over your hips.', 'Press your lower back into the floor.', 'Curl your hips off the floor and bring your knees towards your chest.', 'Lower slowly, one bit of your back at a time.'], [0, 0, 1, 0],
+ ['Lie on your back, arms by your sides, knees bent over your hips.', 'Press your lower back into the floor.', 'Curl your hips off the floor and bring your knees towards your chest, feet towards the ceiling.', 'Lower slowly, one bit of your back at a time.'], [0, 0, 1, 0],
  'Swinging your legs. Your stomach should do the lifting.', 'Out as you curl, in as you lower.', 'Make the movement smaller.', 'Lower for four seconds.', '');
 ex('side', 'Side plank', 'b', 'ss', 10, 45, 0, 0, '', 'Side abs', 'Forearm on a mat.',
- ['Lie on your side with your elbow under your shoulder.', 'Stack your feet, or bend your knees for an easier version.', 'Lift your hips until your body is one straight line.', 'Hold, then change sides.'], [0, 0, 1, 1],
+ ['Lie on your side with your elbow under your shoulder.', 'Stack your feet and rest your top arm along your body.', 'Lift your hips until your body is one straight line.', 'Hold, then change sides.'], [0, 0, 1, 1],
  'Hips dropping or rolling forward.', 'Slow, steady breaths.', 'Bend your knees and lift from there.', 'Lift your top leg.', '');
 ex('birddog', 'Bird dog', 'b', 'rs', 6, 12, 0, 0, '', 'Back, glutes', 'Hands and knees on a mat.',
  ['Start on your hands and knees with a flat back.', 'Tighten your stomach.', 'Reach one arm forward and the opposite leg back until both are level.', 'Return with control and swap sides.'], [.5, .5, 1, 0],
@@ -125,7 +125,7 @@ ex('superman', 'Superman hold', 'b', 's', 10, 30, 0, 0, '', 'Lower back', 'Lie f
  ['Lie face down with your arms stretched out in front.', 'Look at the floor.', 'Lift your arms, chest and legs just a little.', 'Hold, then lower gently.'], [0, 0, 1, 1],
  'Lifting too high. A few centimetres is enough.', 'Slow, steady breaths.', 'Lift only your arms and chest.', 'Hold longer.', '');
 ex('angel', 'Reverse snow angel', 'b', 'r', 6, 15, 0, 0, '', 'Upper back', 'Lie face down on a mat.',
- ['Lie face down with your arms overhead and lift them a little off the floor.', 'Keep your forehead just above the mat.', 'Sweep your arms in a wide arc down to your hips.', 'Sweep them back overhead. Your hands never touch the floor.'], [0, 0, 1, 0],
+ ['Lie face down with your arms by your sides, palms up. Lift them a little off the floor.', 'Keep your forehead just above the mat.', 'Sweep your arms in a wide arc until they are overhead. Turn your palms to the floor on the way.', 'Sweep them back to your sides. Your hands never touch the floor.'], [0, 0, 1, 0],
  'Resting your hands on the floor between reps.', 'Breathe steadily.', 'Sweep only halfway.', 'Move slower.', '');
 
 /* s: stretches, held with a guided timer. sets: rounds, sides: what the timer calls each side, flow: a slow movement instead of a hold */
@@ -138,16 +138,16 @@ st('hipflexor', 'Kneeling hip stretch', 'ss', 45, 60, 'Front of hip, thigh', 2, 
  ['Kneel on your left knee with your right foot flat in front of you.', 'Squeeze your left buttock and tuck your tailbone under.', 'Keep that squeeze and shift your hips forward until the front of your left hip feels tight.', 'Hold with your chest up, then change legs.'], [0, 0, 1, 1],
  'Arching your lower back to get further. Squeeze the buttock and move less.', 'Do it standing: one foot far back, tuck your tailbone and bend the front knee.', 'Reach your left arm up.');
 st('quadside', 'Side-lying thigh stretch', 'ss', 45, 60, 'Front of thigh, knees', 2, LEG, 'Lie on a mat with your head on your arm or a pillow. Keep a towel within reach.',
- ['Lie on your right side with your right leg bent in front of you.', 'Bend your left knee and take hold of your left ankle.', 'Draw the heel gently towards your buttock, knees pointing the same way.', 'Push your hip slightly forward and hold, then change sides.'], [0, 0, 1, 1],
+ ['Lie on your right side with your right leg almost straight.', 'Bend your left knee and take hold of your left ankle.', 'Draw the heel gently towards your buttock, knees pointing the same way.', 'Push your hip slightly forward and hold, then change sides.'], [0, 0, 1, 1],
  'Pulling hard on the foot. If your knee pinches, open it up a little.', 'Loop a towel around your ankle and hold the towel.', 'Push your hip further forward instead of pulling harder.');
 st('hamstring', 'Hamstring stretch with towel', 'ss', 45, 60, 'Back of thigh', 2, LEG, 'Lie on a mat with a towel or belt. Keep the other knee bent to protect your lower back.',
- ['Lie on your back with your right foot flat. Put the towel around the ball of your left foot.', 'Straighten your left leg towards the ceiling. A small bend in the knee is fine.', 'Pull the towel gently until the back of your thigh feels tight.', 'Hold, then change legs.'], [0, .6, 1, 1],
+ ['Lie on your back with your right foot flat. Put the towel around the ball of your left foot.', 'Straighten your left leg in the towel, about halfway up. A small bend in the knee is fine.', 'Pull the towel gently and raise the straight leg until the back of your thigh feels tight.', 'Hold, then change legs.'], [0, .6, 1, 1],
  'Pulling until the back of your knee hurts, or it tingles. Lower the leg a little.', 'Bend the knee more.', 'Straighten the knee fully before you pull.');
-st('calf', 'Calf stretch, straight knee', 'ss', 45, 60, 'Calf', 2, LEG, 'Stand an arm’s length from a wall.',
- ['Hands on the wall at chest height. Step your left foot well back.', 'Both feet point straight at the wall. Left knee straight, left heel down.', 'Bend your right knee and move your hips forward until your left calf feels tight.', 'Hold, then change legs.'], [0, 0, 1, 1],
+st('calf', 'Calf stretch, straight knee', 'ss', 45, 60, 'Calf', 2, LEG, 'Stand a little more than an arm’s length from a wall.',
+ ['Hands on the wall at chest height. Step your left foot well back.', 'Both feet point straight at the wall. Left knee straight, left heel down.', 'Bend your right knee and lean your whole body forward, in line with your back leg, until your left calf feels tight.', 'Hold, then change legs.'], [0, 0, 1, 1],
  'Letting the back heel lift or the foot turn out.', 'Step the back foot closer.', 'Step the back foot further away.');
 st('soleus', 'Calf stretch, bent knee', 'ss', 45, 60, 'Lower calf, ankle', 1, LEG, 'Same wall. Your back foot stays closer this time.',
- ['Hands on the wall, left foot half a step behind the right.', 'Keep both heels down.', 'Bend both knees and sink straight down until you feel it low in your left calf.', 'Hold, then change legs.'], [0, 0, 1, 1],
+ ['Hands on the wall, left foot one step behind the right.', 'Keep both heels down.', 'Bend both knees and lean forward until you feel it low in your left calf.', 'Hold, then change legs.'], [0, 0, 1, 1],
  'Lifting the heel. Sink less and keep it heavy.', 'Bend the knee less.', 'Put more weight on the back leg.');
 st('figure4', 'Lying figure four', 'ss', 45, 60, 'Buttocks, hips', 2, ['Left hip', 'Right hip'], 'Lie on a mat with a pillow under your head.',
  ['Lie on your back with both knees bent.', 'Rest your left ankle just above your right knee and let your left knee open.', 'Hold behind your right thigh and draw it towards your chest.', 'Feel it deep in your left buttock. Hold, then change sides.'], [0, 0, 1, 1],
@@ -155,12 +155,12 @@ st('figure4', 'Lying figure four', 'ss', 45, 60, 'Buttocks, hips', 2, ['Left hip
 st('butterfly', 'Seated butterfly', 's', 45, 60, 'Inner thighs', 2, null, 'Sit on a mat. A folded towel under your buttocks makes it easier to sit tall.',
  ['Sit tall, put the soles of your feet together and let your knees fall open.', 'Hold your feet or ankles.', 'Lean forward from your hips with a long back.', 'Hold, and let your knees sink by themselves.'], [0, 0, 1, 1],
  'Bouncing the knees or pushing them down.', 'Move your feet further away from you.', 'Bring your feet closer.');
-st('child', 'Child’s pose', 's', 45, 60, 'Lower back', 2, null, 'Kneel on a mat. Put a pillow between your thighs and calves if deep knee bending is uncomfortable.',
- ['Start on your hands and knees, knees a little apart.', 'Sit your hips back towards your heels.', 'Walk your hands forward and let your forehead come down.', 'Hold, and breathe into your lower back.'], [0, .5, 1, 1],
+st('child', 'Child’s pose', 's', 45, 60, 'Lower back', 2, null, 'Kneel on a mat with your feet behind you. Put a pillow between your thighs and calves if deep knee bending is uncomfortable.',
+ ['Sit on your heels with your knees a little apart.', 'Fold forward from your hips and put your hands on the floor.', 'Walk your hands forward until your arms are long, and let your forehead come down.', 'Hold, and breathe into your lower back.'], [0, .5, 1, 1],
  'Forcing your hips onto your heels. Stop where your knees are happy.', 'Lie on your back and hug both knees instead.', 'Walk both hands to one side, then the other.');
 st('kneechest', 'Knee to chest', 'ss', 45, 60, 'Lower back, buttocks', 2, LEG, 'Lie on a mat with a pillow under your head.',
- ['Lie on your back with both knees bent.', 'Lift your left knee and hold it just below the kneecap.', 'Draw it slowly towards your chest. Keep your right foot down.', 'Hold, then change legs.'], [0, .5, 1, 1],
- 'Lifting your head and tensing your neck.', 'Hold behind the thigh instead of the shin.', 'Straighten the other leg along the floor.');
+ ['Lie on your back with both knees bent.', 'Lift your left knee and hold behind your thigh with both hands.', 'Draw it slowly towards your chest. Keep your right foot down.', 'Hold, then change legs.'], [0, .5, 1, 1],
+ 'Lifting your head and tensing your neck.', 'Draw the knee up less.', 'Straighten the other leg along the floor.');
 st('twist', 'Lying twist', 'ss', 45, 60, 'Lower back, sides', 2, ['Knees to the right', 'Knees to the left'], 'Lie on a mat with your arms out to the sides. Keep a pillow beside you.',
  ['Lie on your back, knees bent, arms out like a T.', 'Let both knees fall slowly to the right.', 'Keep both shoulders heavy on the floor and turn your head to the left.', 'Hold, bring the knees up one at a time, then change sides.'], [0, 1, 1, 1],
  'Dropping the knees fast, or pressing them down with your hand.', 'Rest your knees on the pillow.', 'Pull your knees higher towards your chest first.');
@@ -172,7 +172,7 @@ st('doorchest', 'Doorway chest stretch', 's', 45, 60, 'Chest, shoulders', 1, nul
  'Arching your lower back instead of moving your whole body.', 'Lower your elbows a little.', 'Step further through the door.');
 
 /* video lessons: only from hospitals, physiotherapists, trainer schools and established brands. who made it: [id, maker, what to know] */
-const BY = {'ScottHermanFitness': 'a popular training channel with 2.8 million followers', 'Vive Health': 'shown by a doctor of physical therapy', 'PersonalBestOz': 'a small trainer channel, 89,000 views', 'PureGym': 'a large gym chain', 'NASM': 'a school that certifies personal trainers', 'Men’s Health': 'a fitness magazine, in its Form Check series', 'Hinge Health': 'made by physical therapists', 'AskDoctorJo': 'a licensed physical therapist', 'Arthritis Foundation': 'a patient organisation', 'Bodylastics': 'a maker of exercise bands', 'Sussex Back Pain Clinic': 'a clinic of osteopaths', 'Hospital for Special Surgery': 'an orthopaedic hospital in New York', 'OrthoIndy': 'an orthopaedic clinic', 'Bupa Health': 'a healthcare provider', 'Baptist Health': 'a hospital group'};
+const BY = {'FITTR': 'a fitness coaching company', '40 Plus Personal Training': 'a personal trainer for people over 40', 'Live Lean TV': 'a training channel with daily exercise demos', 'Children’s Hospital Colorado': 'a children’s hospital in the US', 'ScottHermanFitness': 'a popular training channel with 2.8 million followers', 'Vive Health': 'shown by a doctor of physical therapy', 'PersonalBestOz': 'a small trainer channel, 89,000 views', 'PureGym': 'a large gym chain', 'NASM': 'a school that certifies personal trainers', 'Men’s Health': 'a fitness magazine, in its Form Check series', 'Hinge Health': 'made by physical therapists', 'AskDoctorJo': 'a licensed physical therapist', 'Arthritis Foundation': 'a patient organisation', 'Bodylastics': 'a maker of exercise bands', 'Sussex Back Pain Clinic': 'a clinic of osteopaths', 'Hospital for Special Surgery': 'an orthopaedic hospital in New York', 'OrthoIndy': 'an orthopaedic clinic', 'Bupa Health': 'a healthcare provider', 'Baptist Health': 'a hospital group'};
 const VID = {
  bench: ['AduT4Eq-iP0', 'PureGym'],
  incline: ['oZVCBM9f8Eo', 'PureGym'],
@@ -182,8 +182,8 @@ const VID = {
  fly: ['ttvfGg9d76c', 'ScottHermanFitness'],
  curl: ['XVQBeug_9LU', 'PureGym'],
  hammer: ['B4RznoFvTl4', 'PureGym'],
- tri: ['MO_03opCc0g', 'ScottHermanFitness'],
- situp: ['N7hf1_vcX5w', 'PureGym', 'The video shows it on a sloping bench. Start with yours flat.'],
+ tri: ['ernSa92jYKc', 'FITTR'],
+ situp: ['N7hf1_vcX5w', 'PureGym', 'The video uses a sloping bench. Start with yours flat.'],
  inclinepush: ['yAbg3_pJKvw', 'PureGym'],
  kneepush: ['X9sGmsGYYE0', 'PureGym'],
  diamond: ['K8bKxVcwjrk', 'PureGym'],
@@ -194,12 +194,12 @@ const VID = {
  slbridge: ['sVfp4LN9niA', 'PureGym'],
  climber: ['kLh-uczlPLg', 'PureGym'],
  rcrunch: ['XY8KzdDcMFg', 'PureGym'],
- superman: ['kTMBsUwEGPM', 'PureGym'],
+ superman: ['J9zXkxUAfUA', 'Children’s Hospital Colorado', 'It also shows an easier version with one arm and one leg.'],
  squat: ['nfX7IFK9UNI', 'NASM'],
  rdl: ['V8Hdl1FiNt4', 'NASM'],
  plank: ['mwlp75MS6Rg', 'NASM'],
  side: ['44ND4bOB-T0', 'NASM'],
- row: ['roCP6wCXPqo', 'Men’s Health'],
+ row: ['ZRSGpBUVcNw', 'PureGym'],
  wallpush: ['wIPJvBQs7RA', 'Hinge Health'],
  pushup: ['ZR1QBUtC1GY', 'Hinge Health'],
  chairsquat: ['qveKmiXEkIQ', 'Hinge Health'],
@@ -217,8 +217,8 @@ const VID = {
  bandcurl: ['vOtSlzho6e0', 'Vive Health', 'The band goes under the feet here. Yours is clipped to the bench, the curl is the same.'],
  bandpull: ['I3b8FyV9vZQ', 'PersonalBestOz', 'The video shows it on the floor with the band fixed behind the head.'],
  butterfly: ['4xweyzS7Rno', 'Arthritis Foundation'],
- bandtri: ['OURrgT3giNM', 'Bodylastics', 'The video shows it on the floor with the band fixed behind the head.'],
- bandcrunch: ['KUgS7hharWo', 'Bodylastics', 'The video shows it on the floor with the band fixed behind the head.'],
+ bandtri: ['dBCGexdXuTQ', '40 Plus Personal Training', 'The video shows it on the floor with the band fixed behind the head.'],
+ bandcrunch: ['7UBPbnqzTQk', 'Live Lean TV', 'The video shows it on the floor with the band fixed behind the head.'],
  angel: ['Jcn6eOUVWIA', 'Sussex Back Pain Clinic'],
  hipflexor: ['mzPvzMivukw', 'Hospital for Special Surgery'],
  kneechest: ['1UVIT5G1R2k', 'Hospital for Special Surgery'],

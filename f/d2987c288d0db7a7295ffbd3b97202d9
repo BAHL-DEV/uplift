@@ -40,6 +40,7 @@ class Rig {
   follow(n, local) { const p = this.b[this.b[n]._p]; return this.set(n, local ? p._w.clone().multiply(local) : p._w.clone()); }
   from(rest, dir, ref) { return new T.Quaternion().setFromRotationMatrix(basis(dir, ref).multiply(rest.clone().transpose())); }
   two(a, t, l1, l2, pole) { const d = t.clone().sub(a); let L = d.length(); const m = (l1 + l2) * .9995; if (L > m) { t = a.clone().addScaledVector(d, m / L); L = m; } L = Math.max(L, Math.abs(l1 - l2) + .02); d.normalize(); const c = (l1 * l1 + L * L - l2 * l2) / (2 * l1 * L), k = pole.clone().addScaledVector(d, -pole.dot(d)); if (k.lengthSq() < 1e-6) k.set(0, 0, 1); k.normalize(); const j = a.clone().addScaledVector(d, l1 * c).addScaledVector(k, l1 * Math.sqrt(Math.max(0, 1 - c * c))); return { j, t, k, d }; }
+  near(H) { if (!H.rel) return H; const b = this.b[H.rel], v = a => V(...a).applyQuaternion(b._w).toArray(); return { ...H, at: V(...H.at).applyQuaternion(b._w).add(b._o).toArray(), f: v(H.f), p: v(H.p), pole: v(H.pole) }; }
   pose(p) {
     const e = (x = 0, y = 0, z = 0) => new T.Quaternion().setFromEuler(new T.Euler(x * D2R, y * D2R, z * D2R, 'YXZ')), R = p.rot;
     const hips = this.b.hips; hips.position.set(...p.hip); hips._o.copy(hips.position); this.set('hips', e(...R));
@@ -47,7 +48,7 @@ class Rig {
     this.follow('spine1', e(s * .35, tw * .3, sd * .35)); this.follow('spine2', e(s * .35, tw * .35, sd * .35)); this.follow('chest', e(s * .3, tw * .35, sd * .3)); this.follow('neck', e(p.neck * .5, p.turn * .5 || 0)); this.follow('head', e(p.neck * .5, p.turn * .5 || 0));
     const cq = this.b.chest._w;
     for (const S of 'LR') {
-      const L = this.lim[S], m = S == 'L' ? 1 : -1, H = p['hand' + S], up = V(0, 1, 0).applyQuaternion(cq);
+      const L = this.lim[S], m = S == 'L' ? 1 : -1, H = this.near(p['hand' + S]), up = V(0, 1, 0).applyQuaternion(cq);
       const hq = this.from(L.bh, V(...H.f), V(...H.p)), fk = H.u && H.w && [V(...H.u).normalize(), V(...H.w).normalize()], wrist = fk ? V() : V(...H.at).sub(L.grip.clone().applyQuaternion(hq));
       this.follow('clav' + S); this.follow('arm' + S); let sh = this.b['arm' + S]._o.clone(); if (fk) wrist.copy(sh).addScaledVector(fk[0], L.lu).addScaledVector(fk[1], L.lf);
       const el = Math.asin(T.MathUtils.clamp(wrist.clone().sub(sh).normalize().dot(up), -1, 1)) / D2R, raise = Math.max(0, el + 25) * .24 + (p.shrug || 0), pro = p.scap || 0;
@@ -170,7 +171,7 @@ class Figure {
     if (m.bands) this.bands = [['L', 1], ['R', -1]].map(([S, s]) => { const H = new T.Group(), rubber = this.mat_(0xe0262b, .45); this.add(new T.CylinderGeometry(.15, .15, 1.15, 14).rotateX(Math.PI / 2), dark, 0, 0, 0, H); this.props.add(H); const line = this.add(new T.BufferGeometry(), rubber), a1 = this.add(new T.CylinderGeometry(.06, .06, 1, 8), dark), a2 = this.add(new T.CylinderGeometry(.06, .06, 1, 8), dark); return { S, s, H, line, arms: [a1, a2] }; });
     if (m.box) { const { w = 6, h = 9, d = 3, z = 0, y = 0, x = 0 } = m.box; this.add(this.pad(w, .5, d), dark, x, y + h - .25, z); for (const a of [-1, 1]) for (const b of [-1, 1]) this.tube(V(x + a * (w / 2 - .4), 0, z + b * (d / 2 - .4)), V(x + a * (w / 2 - .4), h - .4, z + b * (d / 2 - .4)), .17, steel); }
     if (m.wall != null) { const w = this.add(new T.PlaneGeometry(14, 19), new T.MeshStandardMaterial({ color: 0xc9d0da, roughness: .9, side: T.DoubleSide, transparent: true, opacity: .55 }), 0, 9.5, m.wall); w.rotation.y = Math.PI; w.castShadow = false; }
-    if (m.door) { const wd = this.mat_(0xc9d0da, .85), { x, z } = m.door; for (const q of [-1, 1]) this.add(new T.BoxGeometry(.9, 17.6, .7), wd, q * (x + .1), 8.8, z); this.add(new T.BoxGeometry(2 * x + 1.1, .9, .7), wd, 0, 17.9, z); }
+    if (m.door) { const wd = this.mat_(0xc9d0da, .85), { x, z } = m.door; for (const q of [-1, 1]) this.add(new T.BoxGeometry(.9, 19.4, .7), wd, q * (x + .1), 9.7, z); this.add(new T.BoxGeometry(2 * x + 1.1, .9, .7), wd, 0, 19.7, z); }
     this.towel = m.towel ? [this.mat_(0x1f9d8b, .9)].flatMap(c => ['L', 'R'].map(S => { const o = this.add(new T.CylinderGeometry(.13, .13, 1, 10), c); o.S = S; return o; })).concat(this.add(new T.CylinderGeometry(.14, .14, 1.25, 10), this.mat_(0x1f9d8b, .9))) : null;
     if (m.floor) this.add(this.pad(6.4, .22, m.floor.l || 20), this.mat_(0x5b78c7, .85), 0, -.1, m.floor.z || 0);
     if (m.grip) for (const s of m.one ? [m.one] : ['L', 'R']) { const G = new T.Group(), h = new T.CylinderGeometry(.15, .15, 3.5, 14).rotateX(Math.PI / 2); this.add(h, steel, 0, 0, 0, G); for (const q of [-1, 1]) { [[.98, .42, .82], [.86, .36, 1.22]].forEach(([r, w, z]) => { this.add(new T.CylinderGeometry(r, r, w, 36).rotateX(Math.PI / 2), dark, 0, 0, q * z, G); this.add(new T.TorusGeometry(r * .8, .045, 8, 36), grey, 0, 0, q * (z + w / 2), G); }); this.add(new T.CylinderGeometry(.34, .34, .26, 6).rotateX(Math.PI / 2), acc, 0, 0, q * 1.55, G); } this.props.add(G); this.db.push([s, G]); }
